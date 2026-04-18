@@ -4,6 +4,8 @@ import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router, protectedProcedure } from "./_core/trpc";
 import { z } from "zod";
 import * as db from "./db";
+import { storagePut } from "./storage";
+import { notifyOwner } from "./_core/notification";
 
 export const appRouter = router({
   system: systemRouter,
@@ -106,13 +108,32 @@ export const appRouter = router({
         title: z.string(),
         tagline: z.string().optional(),
         story: z.string(),
-        proofImageUrl: z.string(),
+        proofImageBase64: z.string(),
         proofType: z.enum(["xiaohongshu", "douyin", "meituan", "license"]).default("license"),
       }))
       .mutation(async ({ input, ctx }) => {
         const user = await db.getUserByOpenId(ctx.user.openId);
         if (!user) throw new Error("User not found");
         
+        // Upload proof image to S3
+        let proofImageUrl = '';
+        try {
+          const base64Data = input.proofImageBase64.includes(',') 
+            ? input.proofImageBase64.split(',')[1] 
+            : input.proofImageBase64;
+          const buffer = Buffer.from(base64Data, 'base64');
+          const { url } = await storagePut(
+            `co-creator-applications/${ctx.user.id}-${Date.now()}.png`,
+            buffer,
+            'image/png'
+          );
+          proofImageUrl = url;
+        } catch (error) {
+          console.error('Failed to upload proof image:', error);
+          throw new Error('Failed to upload proof image');
+        }
+        
+        // Submit application
         await db.submitCoCreatorApplication({
           userId: ctx.user.id,
           name: input.name,
@@ -121,12 +142,19 @@ export const appRouter = router({
           title: input.title,
           tagline: input.tagline || '',
           story: input.story,
-          proofImageUrl: input.proofImageUrl,
+          proofImageUrl,
           proofType: input.proofType,
           status: 'pending',
           createdAt: new Date(),
           updatedAt: new Date(),
         });
+        
+        // Notify owner
+        await notifyOwner({
+          title: '新的共创者申请',
+          content: `${input.name}（${input.industry}）申请成为共创者，职位：${input.title}。请前往后台审核。`,
+        });
+        
         return { success: true };
       }),
   }),

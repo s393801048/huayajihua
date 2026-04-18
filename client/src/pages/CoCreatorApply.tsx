@@ -70,7 +70,7 @@ export default function CoCreatorApply() {
           title: formData.title,
           tagline: formData.tagline,
           story: formData.story,
-          proofImageUrl: base64,
+          proofImageBase64: base64,
           proofType: formData.proofType as typeof PROOF_TYPES[number],
         });
 

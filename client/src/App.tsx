@@ -17,6 +17,8 @@ import Bookmarks from "./pages/Bookmarks";
 import History from "./pages/History";
 import About from "./pages/About";
 import Feedback from "./pages/Feedback";
+import CoCreatorApply from "./pages/CoCreatorApply";
+import MyRegistrations from "./pages/MyRegistrations";
 
 const isDetailPage = (path: string) =>
   path.startsWith("/article/") ||
@@ -25,7 +27,9 @@ const isDetailPage = (path: string) =>
   path.startsWith("/bookmarks") ||
   path.startsWith("/history") ||
   path.startsWith("/about") ||
-  path.startsWith("/feedback");
+  path.startsWith("/feedback") ||
+  path.startsWith("/co-creator-apply") ||
+  path.startsWith("/my-registrations");
 
 function Router() {
   const [location] = useLocation();
@@ -50,6 +54,8 @@ function Router() {
           <Route path={"/history"} component={History} />
           <Route path={"/about"} component={About} />
           <Route path={"/feedback"} component={Feedback} />
+          <Route path={"/co-creator-apply"} component={CoCreatorApply} />
+          <Route path={"/my-registrations"} component={MyRegistrations} />
           <Route path={"/admin/*"} component={AdminPanel} />
           <Route path={"/404"} component={NotFound} />
           <Route component={NotFound} />
