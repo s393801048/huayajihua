@@ -6,6 +6,7 @@ import { Loader2, Search, X } from "lucide-react";
 import { useState, useCallback, useMemo } from "react";
 import { useLocation } from "wouter";
 import HeroSection from "@/components/HeroSection";
+import { AIAssistantCard } from "@/components/AIAssistantCard";
 
 const CATEGORIES = [
   "获客引流",
@@ -60,6 +61,9 @@ export default function Learning() {
       </div>
 
       <div className="max-w-2xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-6 sm:space-y-8 pb-8">
+        {/* AI Assistant Card */}
+        <AIAssistantCard />
+
         {/* Search Bar */}
         <section className="sticky top-0 bg-background z-30 -mx-3 sm:-mx-4 px-3 sm:px-4 py-3 sm:py-4 border-b">
           <div className="relative">

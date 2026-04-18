@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 
 const HERO_BG = "/manus-storage/flower-bud-hero-bg_d5f8b92e.png";
 
@@ -46,6 +46,14 @@ export default function HeroSection() {
             onClick={() => setLocation("/learning")}
           >
             开始学习 <ArrowRight className="ml-1 sm:ml-2" size={16} />
+          </Button>
+          <Button
+            size="lg"
+            className="bg-[#7a9a65] text-white hover:bg-[#6a8a55] font-semibold px-4 sm:px-8 py-3 sm:py-6 text-sm sm:text-base md:text-lg w-full sm:w-auto flex items-center justify-center gap-2"
+            onClick={() => setLocation("/ai-assistant")}
+          >
+            <Sparkles size={16} className="sm:ml-0" />
+            AI助手
           </Button>
           <Button
             size="lg"
