@@ -17,12 +17,15 @@ describe("AI Assistant - DeepSeek Integration", () => {
 
       const result = await queryKnowledgeBase(
         "开村咖需要注意什么？",
-        knowledgeContext
+        knowledgeContext,
+        []
       );
 
       expect(result).toBeTruthy();
-      expect(typeof result).toBe("string");
-      expect(result.length).toBeGreaterThan(0);
+      expect(result).toHaveProperty("answer");
+      expect(result).toHaveProperty("citations");
+      expect(typeof result.answer).toBe("string");
+      expect(result.answer.length).toBeGreaterThan(0);
     },
     { timeout: 15000 }
   );
@@ -54,11 +57,14 @@ describe("AI Assistant - DeepSeek Integration", () => {
     async () => {
       const result = await queryKnowledgeBase(
         "这是一个测试问题",
-        "知识库为空"
+        "知识库为空",
+        []
       );
 
       expect(result).toBeTruthy();
-      expect(typeof result).toBe("string");
+      expect(result).toHaveProperty("answer");
+      expect(result).toHaveProperty("citations");
+      expect(typeof result.answer).toBe("string");
     },
     { timeout: 15000 }
   );

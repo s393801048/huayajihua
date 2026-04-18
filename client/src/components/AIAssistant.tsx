@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
@@ -7,11 +7,20 @@ import { Card } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Loader2, Send, Sparkles, Home } from "lucide-react";
 import { Streamdown } from "streamdown";
+import { CitationsSection } from "./CitationsSection";
+
+interface Citation {
+  articleId: string;
+  title: string;
+  slug: string;
+  excerpt: string;
+}
 
 interface Message {
   id: string;
   type: "user" | "assistant";
   content: string;
+  citations?: Citation[];
   timestamp: Date;
 }
 
@@ -56,6 +65,7 @@ export function AIAssistant() {
         id: (Date.now() + 1).toString(),
         type: "assistant",
         content: result.answer,
+        citations: result.citations || [],
         timestamp: new Date(),
       };
 
@@ -154,7 +164,12 @@ export function AIAssistant() {
                     }`}
                   >
                     {message.type === "assistant" ? (
-                      <Streamdown>{message.content}</Streamdown>
+                      <div>
+                        <Streamdown>{message.content}</Streamdown>
+                        {message.citations && message.citations.length > 0 && (
+                          <CitationsSection citations={message.citations} />
+                        )}
+                      </div>
                     ) : (
                       <p className="text-sm">{message.content}</p>
                     )}

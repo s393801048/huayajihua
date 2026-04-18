@@ -320,3 +320,32 @@ All core features have been implemented, tested, and optimized. The application 
 - [x] Test navigation menu on mobile devices
 - [x] Verify image loading performance on mobile
 - [x] All 3 breakpoints implemented: mobile (default), sm (640px), md (768px)
+
+
+## Phase 22: AI Assistant Citation Feature
+- [ ] Modify DeepSeek service to return source citations
+- [ ] Update tRPC query route to include citation metadata
+- [ ] Create Citation Display component with article links
+- [ ] Add excerpt/summary display for each citation
+- [ ] Integrate citations into AIAssistant component
+- [ ] Style citations for mobile and desktop
+- [ ] Add tests for citation functionality
+- [ ] Verify citations display correctly with real articles
+
+
+## Phase 18: AI Assistant Citation Feature
+- [x] Modify DeepSeek service to extract citations from LLM responses
+- [x] Create Citation and QueryResponse interfaces
+- [x] Update queryKnowledgeBase to parse 【参考文章】 section
+- [x] Extract cited article titles and match with knowledge base
+- [x] Return structured response with answer and citations
+- [x] Update tRPC router to include citations in response
+- [x] Create CitationCard component for displaying individual citations
+- [x] Create CitationsSection component for displaying all citations
+- [x] Integrate CitationsSection into AIAssistant component
+- [x] Update Message interface to include citations
+- [x] Create comprehensive vitest tests for citation feature (5 tests)
+- [x] Update aiAssistant test suite to expect QueryResponse
+- [x] All 44 tests passing (1 skipped)
+- [x] TypeScript compilation with no errors
+- [x] Dev server running cleanly with HMR updates

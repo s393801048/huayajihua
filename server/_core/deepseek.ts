@@ -25,6 +25,18 @@ export interface DeepSeekResponse {
   };
 }
 
+export interface Citation {
+  articleId: string;
+  title: string;
+  slug: string;
+  excerpt: string;
+}
+
+export interface QueryResponse {
+  answer: string;
+  citations: Citation[];
+}
+
 const DEEPSEEK_API_BASE = "https://api.deepseek.com";
 const DEEPSEEK_API_KEY = process.env.DEEPSEEK_API_KEY;
 
@@ -71,8 +83,9 @@ export async function validateDeepSeekKey(): Promise<boolean> {
 
 export async function queryKnowledgeBase(
   userQuery: string,
-  knowledgeContext: string
-): Promise<string> {
+  knowledgeContext: string,
+  articles: Array<{ id: string; title: string; slug: string; content: string }> = []
+): Promise<QueryResponse> {
   if (!DEEPSEEK_API_KEY) {
     throw new Error("DeepSeek API key not configured");
   }
@@ -86,6 +99,7 @@ export async function queryKnowledgeBase(
 4. 使用清晰的格式：标题、列表、引用
 5. 提供具体、可操作的建议
 6. 鼓励用户阅读完整文章
+7. 在回答末尾用【参考文章】标记引用的文章标题，多个文章用、分隔
 
 知识库内容：
 ${knowledgeContext}`;
@@ -131,7 +145,37 @@ ${knowledgeContext}`;
       throw new Error("Invalid response from DeepSeek API");
     }
 
-    return data.choices[0].message.content;
+    const answerText = data.choices[0].message.content;
+    
+    // Extract cited article titles from the answer
+    const citedTitles = new Set<string>();
+    const titleRegex = /【参考文章】([\s\S]*?)(?:\n|$)/;
+    const match = answerText.match(titleRegex);
+    if (match) {
+      const titles = match[1].split(/[、，,]/)
+        .map(t => t.trim())
+        .filter(t => t.length > 0);
+      titles.forEach(t => citedTitles.add(t));
+    }
+    
+    // Find matching articles and create citations
+    const citations: Citation[] = [];
+    articles.forEach(article => {
+      if (citedTitles.has(article.title)) {
+        const excerpt = article.content.substring(0, 150).replace(/\n/g, ' ') + '...';
+        citations.push({
+          articleId: article.id,
+          title: article.title,
+          slug: article.slug,
+          excerpt,
+        });
+      }
+    });
+    
+    return {
+      answer: answerText.replace(titleRegex, '').trim(),
+      citations,
+    };
   } catch (error) {
     console.error("[DeepSeek] Query error:", error);
     throw error;

@@ -7,7 +7,7 @@ import { storagePut } from "./storage";
 import { notifyOwner } from "./_core/notification";
 import { COOKIE_NAME } from "@shared/const";
 import { desc, eq, or, like } from "drizzle-orm";
-import { queryKnowledgeBase, generateSuggestedQuestions } from "./_core/deepseek";
+import { queryKnowledgeBase, generateSuggestedQuestions, Citation } from "./_core/deepseek";
 
 export const appRouter = router({
   system: systemRouter,
@@ -35,16 +35,27 @@ export const appRouter = router({
             .map((article) => `标题: ${article.title}\n分类: ${article.category}\n内容:\n${article.content}`)
             .join("\n\n---\n\n");
 
-          const answer = await queryKnowledgeBase(input.question, knowledgeContext);
+          const result = await queryKnowledgeBase(
+            input.question,
+            knowledgeContext,
+            knowledgeBase.map(a => ({
+              id: String(a.id),
+              title: a.title,
+              slug: a.slug,
+              content: a.content,
+            }))
+          );
           return {
             success: true,
-            answer,
+            answer: result.answer,
+            citations: result.citations,
           };
         } catch (error) {
           console.error("AI Assistant error:", error);
           return {
             success: false,
             answer: "抱歉，我无法处理您的问题。请稍后重试。",
+            citations: [],
           };
         }
       }),
