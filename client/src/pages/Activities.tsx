@@ -4,6 +4,15 @@ import { trpc } from "@/lib/trpc";
 import { Loader2 } from "lucide-react";
 import { useLocation } from "wouter";
 
+const ACTIVITY_IMAGES: Record<string, string> = {
+  "rural-tourism-full-process": "https://d2xsxph8kpxj0f.cloudfront.net/310519663568673975/9nABVum5pb9K3TJzttd8n8/activity-rural-tourism-kGg3xC3jW8T82KbgCdD9KX.webp",
+  "entrepreneurship-pitfalls": "https://d2xsxph8kpxj0f.cloudfront.net/310519663568673975/9nABVum5pb9K3TJzttd8n8/activity-entrepreneurship-pitfalls-ZdfGJya9xT4Rdf3v47Nz4d.webp",
+  "tourism-strategy-methodology": "https://d2xsxph8kpxj0f.cloudfront.net/310519663568673975/9nABVum5pb9K3TJzttd8n8/activity-strategy-methodology-5VNUFoXYaFgEw7u69BCNyx.webp",
+  "local-culture-monetization": "https://d2xsxph8kpxj0f.cloudfront.net/310519663568673975/9nABVum5pb9K3TJzttd8n8/activity-culture-monetization-ihi2cNAfFuzQi3U5Nq4NTJ.webp",
+  "asset-revitalization": "https://d2xsxph8kpxj0f.cloudfront.net/310519663568673975/9nABVum5pb9K3TJzttd8n8/activity-asset-revitalization-b9PGg5NQvjaGTek2sCDwx7.webp",
+  "xiaohongshu-viral-process": "https://d2xsxph8kpxj0f.cloudfront.net/310519663568673975/9nABVum5pb9K3TJzttd8n8/activity-xiaohongshu-XfY7yQG3oVyqWBpMCzdxum.webp",
+};
+
 export default function Activities() {
   const [, setLocation] = useLocation();
 
@@ -32,24 +41,29 @@ export default function Activities() {
             <h2 className="text-lg font-semibold mb-4 text-foreground">
               下一场活动
             </h2>
-            <Card className="p-4 bg-gradient-to-r from-[#7a9a65] to-[#a8c090] text-white cursor-pointer hover:shadow-md transition-shadow"
+            <Card className="overflow-hidden cursor-pointer hover:shadow-md transition-shadow"
               onClick={() => handleActivityClick(upcoming.slug)}
             >
-              <h3 className="font-semibold text-lg">{upcoming.title}</h3>
-              <p className="text-sm opacity-90 mt-2">{upcoming.description}</p>
-              <div className="flex items-center justify-between mt-4 pt-4 border-t border-white border-opacity-30">
-                <span className="text-sm">
-                  已报名 {upcoming.registrationCount} / {upcoming.registrationLimit}
-                </span>
-                <Button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleActivityClick(upcoming.slug);
-                  }}
-                  className="bg-white text-[#7a9a65] hover:bg-gray-100"
-                >
-                  立即报名
-                </Button>
+              {ACTIVITY_IMAGES[upcoming.slug] && (
+                <img src={ACTIVITY_IMAGES[upcoming.slug]} alt={upcoming.title} className="w-full h-40 object-cover" />
+              )}
+              <div className="p-4 bg-gradient-to-r from-[#7a9a65] to-[#a8c090] text-white">
+                <h3 className="font-semibold text-lg">{upcoming.title}</h3>
+                <p className="text-sm opacity-90 mt-2">{upcoming.description}</p>
+                <div className="flex items-center justify-between mt-4 pt-4 border-t border-white border-opacity-30">
+                  <span className="text-sm">
+                    已报名 {upcoming.registrationCount} / {upcoming.registrationLimit}
+                  </span>
+                  <Button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleActivityClick(upcoming.slug);
+                    }}
+                    className="bg-white text-[#7a9a65] hover:bg-gray-100"
+                  >
+                    立即报名
+                  </Button>
+                </div>
               </div>
             </Card>
           </section>
@@ -62,27 +76,33 @@ export default function Activities() {
               即将推出
             </h2>
             <div className="space-y-3">
-              {futureEvents.map((event: any) => (
-                <Card
-                  key={event.id}
-                  onClick={() => handleActivityClick(event.slug)}
-                  className="p-4 cursor-pointer hover:shadow-md transition-shadow"
-                >
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <h3 className="font-semibold text-sm text-foreground">
+              {futureEvents.map((event: any) => {
+                const imageUrl = ACTIVITY_IMAGES[event.slug];
+                return (
+                  <Card
+                    key={event.id}
+                    onClick={() => handleActivityClick(event.slug)}
+                    className="overflow-hidden cursor-pointer hover:shadow-md transition-shadow"
+                  >
+                    {imageUrl && (
+                      <img src={imageUrl} alt={event.title} className="w-full h-32 object-cover" />
+                    )}
+                    <div className="p-4">
+                      <h3 className="font-semibold text-sm text-foreground line-clamp-2">
                         {event.title}
                       </h3>
-                      <p className="text-xs text-muted-foreground mt-1">
-                        {new Date(event.scheduledDate).toLocaleDateString()}
-                      </p>
+                      <div className="flex items-center justify-between mt-3">
+                        <p className="text-xs text-muted-foreground">
+                          {new Date(event.scheduledDate).toLocaleDateString()}
+                        </p>
+                        <span className="text-xs bg-[#e8f0e0] text-[#5a7a45] px-2 py-1 rounded whitespace-nowrap">
+                          敬请期待
+                        </span>
+                      </div>
                     </div>
-                    <span className="text-xs bg-[#e8f0e0] text-[#5a7a45] px-2 py-1 rounded whitespace-nowrap ml-2">
-                      敬请期待
-                    </span>
-                  </div>
-                </Card>
-              ))}
+                  </Card>
+                );
+              })}
             </div>
           </section>
         )}
@@ -98,28 +118,34 @@ export default function Activities() {
             </div>
           ) : pastReplays && pastReplays.length > 0 ? (
             <div className="space-y-3">
-              {pastReplays.map((activity) => (
-                <Card
-                  key={activity.id}
-                  onClick={() => handleActivityClick(activity.slug)}
-                  className="p-4 cursor-pointer hover:shadow-md transition-shadow"
-                >
-                  <div className="flex gap-3">
-                    <div className="w-20 h-20 bg-[#e8f0e0] rounded flex items-center justify-center flex-shrink-0 text-2xl">
-                      ▶
+              {pastReplays.map((activity) => {
+                const imageUrl = ACTIVITY_IMAGES[activity.slug];
+                return (
+                  <Card
+                    key={activity.id}
+                    onClick={() => handleActivityClick(activity.slug)}
+                    className="overflow-hidden cursor-pointer hover:shadow-md transition-shadow"
+                  >
+                    <div className="flex gap-3">
+                      <div className="w-24 h-24 bg-[#e8f0e0] rounded flex items-center justify-center flex-shrink-0 relative overflow-hidden">
+                        {imageUrl ? (
+                          <img src={imageUrl} alt={activity.title} className="w-full h-full object-cover" />
+                        ) : (
+                          <span className="text-2xl">▶</span>
+                        )}
+                      </div>
+                      <div className="flex-1 p-3">
+                        <h3 className="font-semibold text-sm text-foreground line-clamp-2">
+                          {activity.title}
+                        </h3>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          {activity.speaker} · {activity.videoDuration}
+                        </p>
+                      </div>
                     </div>
-                    <div className="flex-1">
-                      <h3 className="font-semibold text-sm text-foreground">
-                        {activity.title}
-                      </h3>
-                      <p className="text-xs text-muted-foreground mt-1">
-                        {activity.speaker} · {activity.videoDuration} 分钟
-                      </p>
-
-                    </div>
-                  </div>
-                </Card>
-              ))}
+                  </Card>
+                );
+              })}
             </div>
           ) : (
             <p className="text-muted-foreground text-sm">暂无回放内容</p>

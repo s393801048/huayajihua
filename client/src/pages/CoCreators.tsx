@@ -79,15 +79,19 @@ export default function CoCreators() {
                 className="p-4 cursor-pointer hover:shadow-md transition-shadow"
               >
                 <div className="space-y-3">
-                  <div className="h-24 bg-[#e8f0e0] rounded-lg"></div>
+                  {creator.projectPhoto && (
+                    <img src={creator.projectPhoto} alt={creator.name} className="w-full h-32 object-cover rounded-lg" />
+                  )}
                   <div className="flex gap-3">
-                    <div className="w-10 h-10 bg-gray-300 rounded-full flex-shrink-0"></div>
+                    {creator.avatar && (
+                      <img src={creator.avatar} alt={creator.name} className="w-10 h-10 rounded-full flex-shrink-0 object-cover" />
+                    )}
                     <div className="flex-1">
                       <h3 className="font-semibold text-sm text-foreground">
                         {creator.name}
                       </h3>
                       <p className="text-xs text-[#7a9a65]">{creator.title}</p>
-                      <p className="text-xs text-muted-foreground mt-1">
+                      <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
                         {creator.tagline}
                       </p>
                     </div>
