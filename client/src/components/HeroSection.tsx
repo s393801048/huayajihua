@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
 import { ArrowRight } from "lucide-react";
 
-const HERO_BG = "https://d2xsxph8kpxj0f.cloudfront.net/310519663568673975/9nABVum5pb9K3TJzttd8n8/flower-bud-hero-bg-TzVbfhw992cqp26TH49LUD.webp";
+const HERO_BG = "/manus-storage/flower-bud-hero-bg_d5f8b92e.png";
 
 export default function HeroSection() {
   const [, setLocation] = useLocation();
@@ -13,23 +13,23 @@ export default function HeroSection() {
       <div
         className="absolute inset-0 bg-cover bg-center"
         style={{
-          backgroundImage: `url('${HERO_BG}')`,
+          backgroundImage: `url(${HERO_BG})`,
           backgroundAttachment: "fixed",
         }}
       />
 
       {/* Semi-transparent Overlay for Text Readability */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/30 to-black/50" />
+      <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/40 to-black/60" />
 
       {/* Content */}
       <div className="relative z-10 h-full flex flex-col items-center justify-center px-4 text-center">
         {/* Main Title */}
-        <h1 className="text-5xl md:text-7xl font-bold text-white mb-4 drop-shadow-lg">
+        <h1 className="text-5xl md:text-7xl font-bold text-white mb-4 drop-shadow-lg font-serif">
           花芽计划
         </h1>
 
         {/* Subtitle */}
-        <p className="text-xl md:text-2xl text-white/90 mb-8 drop-shadow-md max-w-2xl">
+        <p className="text-xl md:text-2xl text-white/90 mb-8 drop-shadow-md max-w-2xl font-serif">
           面向中国乡村创业者的开源学习社区
         </p>
 

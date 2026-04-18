@@ -29,16 +29,26 @@ export default function Activities() {
 
   return (
     <div>
-      <div className="bg-gradient-to-r from-[#7a9a65] to-[#a8c090] text-white py-6 px-4">
-        <h1 className="text-2xl font-bold">活动</h1>
-        <p className="text-sm opacity-90 mt-1">社区线下沙龙与在线回放</p>
+      {/* Header with Background Image */}
+      <div 
+        className="relative bg-cover bg-center text-white py-12 px-4"
+        style={{
+          backgroundImage: 'url(/manus-storage/flower-bud-desktop-bg_9dff4748.png)',
+          backgroundAttachment: 'fixed',
+        }}
+      >
+        <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-black/40 to-black/50" />
+        <div className="relative z-10 max-w-2xl mx-auto">
+          <h1 className="text-3xl md:text-4xl font-bold font-serif">活动</h1>
+          <p className="text-sm md:text-base opacity-90 mt-2">社区线下沙龙与在线回放</p>
+        </div>
       </div>
 
-      <div className="max-w-2xl mx-auto px-4 py-6 space-y-8 pb-8">
+      <div className="max-w-2xl mx-auto px-4 py-8 space-y-8 pb-8">
         {/* Upcoming Event */}
         {upcoming && (
           <section>
-            <h2 className="text-lg font-semibold mb-4 text-foreground">
+            <h2 className="text-lg font-semibold mb-4 text-foreground font-serif">
               下一场活动
             </h2>
             <Card className="overflow-hidden cursor-pointer hover:shadow-md transition-shadow"
@@ -48,7 +58,7 @@ export default function Activities() {
                 <img src={ACTIVITY_IMAGES[upcoming.slug]} alt={upcoming.title} className="w-full h-40 object-cover" />
               )}
               <div className="p-4 bg-gradient-to-r from-[#7a9a65] to-[#a8c090] text-white">
-                <h3 className="font-semibold text-lg">{upcoming.title}</h3>
+                <h3 className="font-semibold text-lg font-serif">{upcoming.title}</h3>
                 <p className="text-sm opacity-90 mt-2">{upcoming.description}</p>
                 <div className="flex items-center justify-between mt-4 pt-4 border-t border-white border-opacity-30">
                   <span className="text-sm">
