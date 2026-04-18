@@ -1,4 +1,4 @@
-import { eq, desc, and } from "drizzle-orm";
+import { desc, eq, or, like, and } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import {
   InsertUser,
@@ -183,6 +183,25 @@ export async function getLatestContent(limit = 10) {
   return db
     .select()
     .from(articles)
+    .orderBy(desc(articles.publishedAt))
+    .limit(limit);
+}
+
+export async function searchArticles(query: string, limit = 20) {
+  const db = await getDb();
+  if (!db) return [];
+
+  const searchQuery = `%${query}%`;
+  return db
+    .select()
+    .from(articles)
+    .where(
+      or(
+        like(articles.title, searchQuery),
+        like(articles.excerpt, searchQuery),
+        like(articles.content, searchQuery)
+      )
+    )
     .orderBy(desc(articles.publishedAt))
     .limit(limit);
 }

@@ -6,7 +6,7 @@ import * as db from "./db";
 import { storagePut } from "./storage";
 import { notifyOwner } from "./_core/notification";
 import { COOKIE_NAME } from "@shared/const";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, or, like } from "drizzle-orm";
 import { queryKnowledgeBase, generateSuggestedQuestions } from "./_core/deepseek";
 
 export const appRouter = router({
@@ -103,6 +103,14 @@ export const appRouter = router({
       .input(z.object({ limit: z.number().default(10) }))
       .query(({ input }) =>
         db.getLatestContent(input.limit)
+      ),
+    searchArticles: publicProcedure
+      .input(z.object({
+        query: z.string().min(1),
+        limit: z.number().default(20),
+      }))
+      .query(({ input }) =>
+        db.searchArticles(input.query, input.limit)
       ),
   }),
 
