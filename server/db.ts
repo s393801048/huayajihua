@@ -527,3 +527,69 @@ export async function updateCommunityStats(data: Partial<typeof communityStats.$
     });
   }
 }
+
+
+// ============ ADMIN FUNCTIONS ============
+
+export async function getAllArticles(limit = 100, offset = 0) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return db
+    .select()
+    .from(articles)
+    .orderBy(desc(articles.publishedAt))
+    .limit(limit)
+    .offset(offset);
+}
+
+export async function getAllActivities(limit = 100, offset = 0) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return db
+    .select()
+    .from(activities)
+    .orderBy(desc(activities.startDate))
+    .limit(limit)
+    .offset(offset);
+}
+
+export async function deleteArticle(id: number) {
+  const db = await getDb();
+  if (!db) return false;
+
+  try {
+    await db.delete(articles).where(eq(articles.id, id));
+    return true;
+  } catch (error) {
+    console.error("Error deleting article:", error);
+    return false;
+  }
+}
+
+export async function deleteActivity(id: number) {
+  const db = await getDb();
+  if (!db) return false;
+
+  try {
+    await db.delete(activities).where(eq(activities.id, id));
+    return true;
+  } catch (error) {
+    console.error("Error deleting activity:", error);
+    return false;
+  }
+}
+
+export async function deleteCoCreator(id: number) {
+  const db = await getDb();
+  if (!db) return false;
+
+  try {
+    await db.delete(coCreators).where(eq(coCreators.id, id));
+    return true;
+  } catch (error) {
+    console.error("Error deleting co-creator:", error);
+    return false;
+  }
+}
