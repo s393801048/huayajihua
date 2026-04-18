@@ -58,7 +58,10 @@ export default function Activities() {
                 <img src={ACTIVITY_IMAGES[upcoming.slug]} alt={upcoming.title} className="w-full h-40 object-cover" />
               )}
               <div className="p-4 bg-gradient-to-r from-[#7a9a65] to-[#a8c090] text-white">
-                <h3 className="font-semibold text-lg font-serif">{upcoming.title}</h3>
+                <div className="flex items-center justify-between">
+                  <h3 className="font-semibold text-lg font-serif">{upcoming.title}</h3>
+                  <span className="text-xs bg-white/20 px-2 py-1 rounded whitespace-nowrap ml-2">{upcoming.title.length}字</span>
+                </div>
                 <p className="text-sm opacity-90 mt-2">{upcoming.description}</p>
                 <div className="flex items-center justify-between mt-4 pt-4 border-t border-white border-opacity-30">
                   <span className="text-sm">
@@ -98,9 +101,12 @@ export default function Activities() {
                       <img src={imageUrl} alt={event.title} className="w-full h-32 object-cover" />
                     )}
                     <div className="p-4">
-                      <h3 className="font-semibold text-sm text-foreground line-clamp-2">
-                        {event.title}
-                      </h3>
+                      <div className="flex items-center justify-between">
+                        <h3 className="font-semibold text-sm text-foreground line-clamp-2">
+                          {event.title}
+                        </h3>
+                        <span className="text-xs bg-[#e8f0e0] text-[#5a7a45] px-2 py-1 rounded whitespace-nowrap ml-2">{event.title.length}字</span>
+                      </div>
                       <div className="flex items-center justify-between mt-3">
                         <p className="text-xs text-muted-foreground">
                           {new Date(event.scheduledDate).toLocaleDateString()}
@@ -145,9 +151,12 @@ export default function Activities() {
                         )}
                       </div>
                       <div className="flex-1 p-3">
-                        <h3 className="font-semibold text-sm text-foreground line-clamp-2">
-                          {activity.title}
-                        </h3>
+                        <div className="flex items-center justify-between">
+                          <h3 className="font-semibold text-sm text-foreground line-clamp-2">
+                            {activity.title}
+                          </h3>
+                          <span className="text-xs bg-[#e8f0e0] text-[#5a7a45] px-2 py-1 rounded whitespace-nowrap ml-2">{activity.title.length}字</span>
+                        </div>
                         <p className="text-xs text-muted-foreground mt-1">
                           {activity.speaker} · {activity.videoDuration}
                         </p>
