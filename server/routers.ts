@@ -7,6 +7,7 @@ import { storagePut } from "./storage";
 import { notifyOwner } from "./_core/notification";
 import { COOKIE_NAME } from "@shared/const";
 import { desc, eq } from "drizzle-orm";
+import { queryKnowledgeBase, generateSuggestedQuestions } from "./_core/deepseek";
 
 export const appRouter = router({
   system: systemRouter,
@@ -18,6 +19,59 @@ export const appRouter = router({
       return {
         success: true,
       } as const;
+    }),
+  }),
+
+  // AI Assistant
+  aiAssistant: router({
+    query: publicProcedure
+      .input(z.object({
+        question: z.string(),
+      }))
+      .mutation(async ({ input }) => {
+        try {
+          const knowledgeBase = await db.getKnowledgeBase();
+          const knowledgeContext = knowledgeBase
+            .map((article) => `标题: ${article.title}\n分类: ${article.category}\n内容:\n${article.content}`)
+            .join("\n\n---\n\n");
+
+          const answer = await queryKnowledgeBase(input.question, knowledgeContext);
+          return {
+            success: true,
+            answer,
+          };
+        } catch (error) {
+          console.error("AI Assistant error:", error);
+          return {
+            success: false,
+            answer: "抱歉，我无法处理您的问题。请稍后重试。",
+          };
+        }
+      }),
+    getSuggestedQuestions: publicProcedure.query(async () => {
+      try {
+        const titles = await db.getArticleTitles();
+        if (titles.length === 0) {
+          return [
+            "什么是花芽计划？",
+            "如何开始返乡创业？",
+            "文旅融合有什么优势？",
+            "如何做好内容运营？",
+            "合伙创业需要注意什么？",
+          ];
+        }
+        const questions = await generateSuggestedQuestions(titles);
+        return questions;
+      } catch (error) {
+        console.error("Suggested questions error:", error);
+        return [
+          "什么是花芽计划？",
+          "如何开始返乡创业？",
+          "文旅融合有什么优势？",
+          "如何做好内容运营？",
+          "合伙创业需要注意什么？",
+        ];
+      }
     }),
   }),
 
@@ -221,6 +275,30 @@ export const appRouter = router({
   }),
   // Admin Management
   admin: router({
+    insertArticle: protectedProcedure
+      .input(z.object({
+        title: z.string(),
+        slug: z.string(),
+        category: z.string(),
+        content: z.string(),
+        excerpt: z.string().optional(),
+        author: z.string().optional(),
+        isFeatured: z.boolean().default(false),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        if (ctx.user?.role !== 'admin') throw new Error('Unauthorized');
+        return db.insertArticle({
+          title: input.title,
+          slug: input.slug,
+          category: input.category as any,
+          content: input.content,
+          excerpt: input.excerpt,
+          author: input.author,
+          isFeatured: input.isFeatured,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        });
+      }),
     getAllArticles: protectedProcedure
       .input(z.object({
         limit: z.number().default(100),

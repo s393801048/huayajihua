@@ -1,0 +1,1 @@
+INSERT INTO articles (title, slug, category, content, excerpt, author, isFeatured, createdAt, updatedAt) VALUES ('你可以做农文旅，但不能只做农文旅', 'agri-cultural-tourism-not-alone', '项目策划', '# 你可以做农文旅，但不能只做农文旅，它不是产业，它只是产业放大器。

@@ -1,0 +1,1 @@
+INSERT INTO articles (title, slug, category, content, excerpt, author, isFeatured, createdAt, updatedAt) VALUES ('三个内容型文旅案例：陶溪川、扬州三湾、十里芳菲怎么做内容', 'content-tourism-cases-02-03', '运营提效', '# 三个内容型文旅案例：陶溪川、扬州三湾、十里芳菲怎么做内容

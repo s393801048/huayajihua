@@ -1,0 +1,1 @@
+INSERT INTO articles (title, slug, category, content, excerpt, author, isFeatured, createdAt, updatedAt) VALUES ('创始人时代来了：价值观如何成为文旅第一生产资料', 'founder-era-cultural-tourism-02-01', '运营提效', '# 创始人时代来了：价值观如何成为文旅第一生产资料

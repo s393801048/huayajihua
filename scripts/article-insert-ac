@@ -1,0 +1,1 @@
+INSERT INTO articles (title, slug, category, content, excerpt, author, isFeatured, createdAt, updatedAt) VALUES ('2026年还想开村咖的，劝你务必看看这篇文章！', '2026-village-cafe', '踩坑避雷', '# 2026年还想开村咖的，劝你务必看看这篇文章！

@@ -19,6 +19,7 @@ import About from "./pages/About";
 import Feedback from "./pages/Feedback";
 import CoCreatorApply from "./pages/CoCreatorApply";
 import MyRegistrations from "./pages/MyRegistrations";
+import AIAssistantPage from "./pages/AIAssistantPage";
 import SplashScreen from "./pages/SplashScreen";
 import { useEffect, useState } from "react";
 
@@ -31,7 +32,8 @@ const isDetailPage = (path: string) =>
   path.startsWith("/about") ||
   path.startsWith("/feedback") ||
   path.startsWith("/co-creator-apply") ||
-  path.startsWith("/my-registrations");
+  path.startsWith("/my-registrations") ||
+  path.startsWith("/ai-assistant");
 
 function Router() {
   const [location] = useLocation();
@@ -49,6 +51,7 @@ function Router() {
           <Route path={"/co-creators"} component={CoCreators} />
           <Route path={"/me"} component={PersonalCenter} />
           <Route path={"/personal"} component={PersonalCenter} />
+          <Route path={"/ai-assistant"} component={AIAssistantPage} />
           <Route path={"/article/:slug"} component={ArticleDetail} />
           <Route path={"/activity/:slug"} component={ActivityDetail} />
           <Route path={"/co-creator/:slug"} component={CoCreatorDetail} />

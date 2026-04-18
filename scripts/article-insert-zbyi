@@ -1,0 +1,1 @@
+INSERT INTO articles (title, slug, category, content, excerpt, author, isFeatured, createdAt, updatedAt) VALUES ('文旅行业为什么越来越重视内容：行业共识正在形成', 'industry-consensus-content-03-01', '获客引流', '﻿# 文旅行业为什么越来越重视内容：行业共识正在形成

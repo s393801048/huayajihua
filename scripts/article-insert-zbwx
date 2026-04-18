@@ -1,0 +1,1 @@
+INSERT INTO articles (title, slug, category, content, excerpt, author, isFeatured, createdAt, updatedAt) VALUES ('开卷内容影响力：内容为什么决定文旅项目流量和赚钱能力', 'content-influence-tourism-02-04', '运营提效', '﻿# 开卷内容影响力：内容为什么决定文旅项目流量和赚钱能力

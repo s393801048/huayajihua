@@ -1,4 +1,4 @@
-import { eq, desc, and, like } from "drizzle-orm";
+import { eq, desc, and } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import {
   InsertUser,
@@ -185,6 +185,49 @@ export async function getLatestContent(limit = 10) {
     .from(articles)
     .orderBy(desc(articles.publishedAt))
     .limit(limit);
+}
+
+export async function insertArticle(data: typeof articles.$inferInsert) {
+  const db = await getDb();
+  if (!db) return null;
+
+  try {
+    const result = await db.insert(articles).values(data);
+    return result;
+  } catch (error) {
+    console.error("Error inserting article:", error);
+    return null;
+  }
+}
+
+export async function getKnowledgeBase() {
+  const db = await getDb();
+  if (!db) return [];
+
+  return db
+    .select({
+      id: articles.id,
+      title: articles.title,
+      slug: articles.slug,
+      category: articles.category,
+      content: articles.content,
+      excerpt: articles.excerpt,
+    })
+    .from(articles)
+    .orderBy(desc(articles.createdAt));
+}
+
+export async function getArticleTitles() {
+  const db = await getDb();
+  if (!db) return [];
+
+  const result = await db
+    .select({
+      title: articles.title,
+    })
+    .from(articles);
+
+  return result.map((r) => r.title);
 }
 
 // ============ ACTIVITIES ============

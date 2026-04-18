@@ -1,0 +1,1 @@
+INSERT INTO articles (title, slug, category, content, excerpt, author, isFeatured, createdAt, updatedAt) VALUES ('旅行内容机构崛起：研学、旅拍和达人如何重写连接方式', 'travel-content-institutions-02-02', '运营提效', '﻿# 旅行内容机构崛起：研学、旅拍和达人如何重写连接方式
