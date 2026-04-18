@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef } from "react";
+import { useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Loader2, Send, Sparkles } from "lucide-react";
+import { Loader2, Send, Sparkles, Home } from "lucide-react";
 import { Streamdown } from "streamdown";
 
 interface Message {
@@ -20,6 +21,7 @@ export function AIAssistant() {
   const [isLoading, setIsLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const [, setLocation] = useLocation();
 
   const queryMutation = trpc.aiAssistant.query.useMutation();
   const suggestedQuestionsQuery = trpc.aiAssistant.getSuggestedQuestions.useQuery();
@@ -79,11 +81,22 @@ export function AIAssistant() {
     <div className="flex flex-col h-full bg-background">
       {/* Header */}
       <div className="border-b border-border p-4 bg-card">
-        <div className="flex items-center gap-2">
-          <Sparkles className="w-5 h-5 text-primary" />
-          <h2 className="text-lg font-semibold text-card-foreground">
-            花芽智能助手
-          </h2>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Sparkles className="w-5 h-5 text-primary" />
+            <h2 className="text-lg font-semibold text-card-foreground">
+              花芽智能助手
+            </h2>
+          </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setLocation("/learning")}
+            className="text-muted-foreground hover:text-foreground"
+            title="返回主页"
+          >
+            <Home className="w-5 h-5" />
+          </Button>
         </div>
         <p className="text-sm text-muted-foreground mt-1">
           基于知识库的智能问答助手，为您解答相关问题
