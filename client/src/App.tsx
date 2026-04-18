@@ -19,6 +19,8 @@ import About from "./pages/About";
 import Feedback from "./pages/Feedback";
 import CoCreatorApply from "./pages/CoCreatorApply";
 import MyRegistrations from "./pages/MyRegistrations";
+import SplashScreen from "./pages/SplashScreen";
+import { useEffect, useState } from "react";
 
 const isDetailPage = (path: string) =>
   path.startsWith("/article/") ||
@@ -67,12 +69,27 @@ function Router() {
 }
 
 function App() {
+  const [showSplash, setShowSplash] = useState(true);
+
+  useEffect(() => {
+    const splashShown = sessionStorage.getItem("splashShown");
+    if (splashShown) {
+      setShowSplash(false);
+    } else {
+      const timer = setTimeout(() => {
+        sessionStorage.setItem("splashShown", "true");
+        setShowSplash(false);
+      }, 3000);
+      return () => clearTimeout(timer);
+    }
+  }, []);
+
   return (
     <ErrorBoundary>
       <ThemeProvider defaultTheme="light">
         <TooltipProvider>
           <Toaster />
-          <Router />
+          {showSplash ? <SplashScreen /> : <Router />}
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>
