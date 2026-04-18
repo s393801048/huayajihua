@@ -28,13 +28,13 @@ export default function Activities() {
   };
 
   return (
-    <div className="with-bottom-nav">
+    <div>
       <div className="bg-gradient-to-r from-[#7a9a65] to-[#a8c090] text-white py-6 px-4">
         <h1 className="text-2xl font-bold">活动</h1>
         <p className="text-sm opacity-90 mt-1">社区线下沙龙与在线回放</p>
       </div>
 
-      <div className="max-w-2xl mx-auto px-4 py-6 space-y-8">
+      <div className="max-w-2xl mx-auto px-4 py-6 space-y-8 pb-8">
         {/* Upcoming Event */}
         {upcoming && (
           <section>

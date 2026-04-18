@@ -48,16 +48,16 @@ export default function Learning() {
   const isLoading = isSearching ? searchLoading : categoryLoading;
 
   return (
-    <div className="with-bottom-nav">
+    <div>
       {/* Header */}
-      <div className="bg-gradient-to-r from-[#7a9a65] to-[#a8c090] text-white py-6 px-4 md:mt-0 mt-20">
+      <div className="bg-gradient-to-r from-[#7a9a65] to-[#a8c090] text-white py-6 px-4">
         <h1 className="text-2xl font-bold">学习</h1>
         <p className="text-sm opacity-90 mt-1">乡村创业知识库</p>
       </div>
 
-      <div className="max-w-2xl mx-auto px-4 py-6 space-y-8 pb-24 md:pb-8">
+      <div className="max-w-2xl mx-auto px-4 py-6 space-y-8 pb-8">
         {/* Search Bar */}
-        <section className="sticky top-20 md:top-0 bg-background z-30 -mx-4 px-4 py-4 border-b">
+        <section className="sticky top-0 bg-background z-30 -mx-4 px-4 py-4 border-b">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" size={20} />
             <Input

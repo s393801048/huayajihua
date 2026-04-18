@@ -40,7 +40,7 @@ export default function PersonalCenter() {
   ];
 
   return (
-    <div className="with-bottom-nav">
+    <div className="">
       {/* Header */}
       <div className="bg-gradient-to-r from-[#7a9a65] to-[#a8c090] text-white py-8 px-4">
         {user ? (

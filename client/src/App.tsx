@@ -43,6 +43,7 @@ function Router() {
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
+      {showBottomNav && <BottomNavigation />}
       <div className="flex-1 overflow-y-auto">
         <Switch>
           <Route path={"/"} component={Learning} />
@@ -66,7 +67,6 @@ function Router() {
           <Route component={NotFound} />
         </Switch>
       </div>
-      {showBottomNav && <BottomNavigation />}
     </div>
   );
 }

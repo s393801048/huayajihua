@@ -42,7 +42,7 @@ export default function CoCreators() {
   };
 
   return (
-    <div className="with-bottom-nav">
+    <div className="">
       <div className="bg-gradient-to-r from-[#7a9a65] to-[#a8c090] text-white py-6 px-4">
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-bold">共创者</h1>
