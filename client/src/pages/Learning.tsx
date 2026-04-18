@@ -1,4 +1,3 @@
-import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { trpc } from "@/lib/trpc";
@@ -15,6 +14,7 @@ const CATEGORIES = [
 ];
 
 export default function Learning() {
+  // Add padding-top on mobile to account for sticky navigation
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [, setLocation] = useLocation();
 
@@ -35,12 +35,12 @@ export default function Learning() {
   return (
     <div className="with-bottom-nav">
       {/* Header */}
-      <div className="bg-gradient-to-r from-[#7a9a65] to-[#a8c090] text-white py-6 px-4">
+      <div className="bg-gradient-to-r from-[#7a9a65] to-[#a8c090] text-white py-6 px-4 md:mt-0 mt-20">
         <h1 className="text-2xl font-bold">学习</h1>
         <p className="text-sm opacity-90 mt-1">乡村创业知识库</p>
       </div>
 
-      <div className="max-w-2xl mx-auto px-4 py-6 space-y-8">
+      <div className="max-w-2xl mx-auto px-4 py-6 space-y-8 pb-24 md:pb-8">
         {/* Featured Section */}
         <section>
           <h2 className="text-lg font-semibold mb-4 text-foreground">
@@ -60,14 +60,14 @@ export default function Learning() {
                 >
                   <div className="flex items-start gap-3">
                     <div className="flex-1">
-                      <div className="inline-block px-2 py-1 bg-[#e8f0e0] text-[#5a7a45] text-xs font-medium rounded mb-2">
+                      <div className="inline-block bg-[#7a9a65] text-white text-xs px-2 py-1 rounded mb-2">
                         {article.category}
                       </div>
-                      <h3 className="font-semibold text-sm text-foreground line-clamp-2">
+                      <h3 className="font-semibold text-foreground line-clamp-2">
                         {article.title}
                       </h3>
-                      <p className="text-xs text-muted-foreground mt-2">
-                        {article.author} · {article.viewCount} 次阅读
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {new Date(article.createdAt).toLocaleDateString("zh-CN")}
                       </p>
                     </div>
                   </div>
@@ -75,60 +75,51 @@ export default function Learning() {
               ))}
             </div>
           ) : (
-            <p className="text-muted-foreground text-sm">暂无精选内容</p>
+            <p className="text-muted-foreground text-center py-8">
+              暂无精选文章
+            </p>
           )}
         </section>
 
-        {/* Serialized Book Section */}
+        {/* Category Filter */}
         <section>
           <h2 className="text-lg font-semibold mb-4 text-foreground">
-            连载书籍
+            分类浏览
           </h2>
-          <Card className="p-4 bg-gradient-to-r from-[#7a9a65] to-[#a8c090] text-white cursor-pointer hover:shadow-md transition-shadow">
-            <div className="space-y-2">
-              <h3 className="font-semibold">乡村文旅运营长期主义</h3>
-              <p className="text-sm opacity-90">创始人连载中 · 每周更新</p>
-              <Button
-                variant="secondary"
-                size="sm"
-                className="mt-3 bg-white text-[#7a9a65] hover:bg-gray-100"
-              >
-                开始阅读
-              </Button>
-            </div>
-          </Card>
-        </section>
-
-        {/* Category Tabs */}
-        <section>
-          <h2 className="text-lg font-semibold mb-4 text-foreground">
-            分类文章
-          </h2>
-          <div className="flex gap-2 mb-4 overflow-x-auto pb-2">
+          <div className="flex flex-wrap gap-2">
+            <Button
+              onClick={() => setSelectedCategory(null)}
+              variant={selectedCategory === null ? "default" : "outline"}
+              className={selectedCategory === null ? "bg-[#7a9a65] hover:bg-[#6b8856]" : ""}
+            >
+              全部
+            </Button>
             {CATEGORIES.map((category) => (
-              <button
+              <Button
                 key={category}
-                onClick={() =>
-                  setSelectedCategory(
-                    selectedCategory === category ? null : category
-                  )
-                }
-                className={`chip whitespace-nowrap transition-all ${
-                  selectedCategory === category ? "chip-active" : ""
-                }`}
+                onClick={() => setSelectedCategory(category)}
+                variant={selectedCategory === category ? "default" : "outline"}
+                className={selectedCategory === category ? "bg-[#7a9a65] hover:bg-[#6b8856]" : ""}
               >
                 {category}
-              </button>
+              </Button>
             ))}
           </div>
-          <div className="space-y-3">
-            {selectedCategory ? (
-              categoryLoading ? (
-                <div className="flex justify-center py-8">
-                  <Loader2 className="animate-spin text-[#7a9a65]" size={32} />
-                </div>
-              ) : categoryArticles && categoryArticles.length > 0 ? (
-                categoryArticles.map((article) => (
+        </section>
+
+        {/* Category Articles */}
+        {selectedCategory && (
+          <section>
+            <h2 className="text-lg font-semibold mb-4 text-foreground">
+              {selectedCategory} 文章
+            </h2>
+            {categoryLoading ? (
+              <div className="flex justify-center py-8">
+                <Loader2 className="animate-spin text-[#7a9a65]" size={32} />
+              </div>
+            ) : categoryArticles && categoryArticles.length > 0 ? (
+              <div className="space-y-3">
+                {categoryArticles.map((article) => (
                   <Card
                     key={article.id}
                     onClick={() => handleArticleClick(article.slug)}
@@ -136,66 +127,69 @@ export default function Learning() {
                   >
                     <div className="flex items-start gap-3">
                       <div className="flex-1">
-                        <h3 className="font-semibold text-sm text-foreground line-clamp-2">
+                        <div className="inline-block bg-[#7a9a65] text-white text-xs px-2 py-1 rounded mb-2">
+                          {article.category}
+                        </div>
+                        <h3 className="font-semibold text-foreground line-clamp-2">
                           {article.title}
                         </h3>
-                        <p className="text-xs text-muted-foreground mt-2">
-                          {article.author} · {article.viewCount} 次阅读
+                        <p className="text-xs text-muted-foreground mt-1">
+                          {new Date(article.createdAt).toLocaleDateString("zh-CN")}
                         </p>
                       </div>
                     </div>
                   </Card>
-                ))
-              ) : (
-                <p className="text-muted-foreground text-sm text-center py-4">
-                  暂无该分类文章
-                </p>
-              )
+                ))}
+              </div>
             ) : (
-              <p className="text-muted-foreground text-sm text-center py-4">
-                选择分类查看文章
+              <p className="text-muted-foreground text-center py-8">
+                该分类暂无文章
               </p>
             )}
-          </div>
-        </section>
+          </section>
+        )}
 
-        {/* Latest Updates */}
-        <section>
-          <h2 className="text-lg font-semibold mb-4 text-foreground">
-            最新动态
-          </h2>
-          {latestLoading ? (
-            <div className="flex justify-center py-8">
-              <Loader2 className="animate-spin text-[#7a9a65]" size={32} />
-            </div>
-          ) : latest && latest.length > 0 ? (
-            <div className="space-y-3">
-              {latest.map((item) => (
-                <Card
-                  key={item.id}
-                  onClick={() => handleArticleClick(item.slug)}
-                  className="p-4 cursor-pointer hover:shadow-md transition-shadow"
-                >
-                  <div className="flex items-start gap-3">
-                    <div className="flex-1">
-                      <div className="inline-block px-2 py-1 bg-[#e8f0e0] text-[#5a7a45] text-xs font-medium rounded mb-2">
-                        {item.category}
+        {/* Latest Content */}
+        {!selectedCategory && (
+          <section>
+            <h2 className="text-lg font-semibold mb-4 text-foreground">
+              最新动态
+            </h2>
+            {latestLoading ? (
+              <div className="flex justify-center py-8">
+                <Loader2 className="animate-spin text-[#7a9a65]" size={32} />
+              </div>
+            ) : latest && latest.length > 0 ? (
+              <div className="space-y-3">
+                {latest.map((article) => (
+                  <Card
+                    key={article.id}
+                    onClick={() => handleArticleClick(article.slug)}
+                    className="p-4 cursor-pointer hover:shadow-md transition-shadow"
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="flex-1">
+                        <div className="inline-block bg-[#7a9a65] text-white text-xs px-2 py-1 rounded mb-2">
+                          {article.category}
+                        </div>
+                        <h3 className="font-semibold text-foreground line-clamp-2">
+                          {article.title}
+                        </h3>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          {new Date(article.createdAt).toLocaleDateString("zh-CN")}
+                        </p>
                       </div>
-                      <h3 className="font-semibold text-sm text-foreground line-clamp-2">
-                        {item.title}
-                      </h3>
-                      <p className="text-xs text-muted-foreground mt-2">
-                        {new Date(item.publishedAt || item.createdAt).toLocaleDateString()}
-                      </p>
                     </div>
-                  </div>
-                </Card>
-              ))}
-            </div>
-          ) : (
-            <p className="text-muted-foreground text-sm">暂无最新内容</p>
-          )}
-        </section>
+                  </Card>
+                ))}
+              </div>
+            ) : (
+              <p className="text-muted-foreground text-center py-8">
+                暂无最新内容
+              </p>
+            )}
+          </section>
+        )}
       </div>
     </div>
   );
