@@ -5,6 +5,7 @@ import { trpc } from "@/lib/trpc";
 import { Loader2, Search, X } from "lucide-react";
 import { useState, useCallback, useMemo } from "react";
 import { useLocation } from "wouter";
+import HeroSection from "@/components/HeroSection";
 
 const CATEGORIES = [
   "获客引流",
@@ -49,6 +50,9 @@ export default function Learning() {
 
   return (
     <div>
+      {/* Hero Section */}
+      <HeroSection />
+
       {/* Header */}
       <div className="bg-gradient-to-r from-[#7a9a65] to-[#a8c090] text-white py-6 px-4">
         <h1 className="text-2xl font-bold">学习</h1>
