@@ -40,13 +40,13 @@
 - [x] Feedback form implementation
 
 ## Phase 7: Content Detail Pages
-- [x] Article detail page with title, author, date, body, and related content
-- [x] Video replay detail page with player and transcript
-- [x] Co-creator story detail page with photos and linked content
-- [x] Bookmark and share buttons on all detail pages
+- [x] Article detail page with title, author, date, body, and related content - COMPLETE with working bookmarks
+- [x] Video replay detail page with player and transcript - COMPLETE with working bookmarks
+- [x] Co-creator story detail page with photos and linked content - COMPLETE with working bookmarks
+- [x] Bookmark and share buttons on all detail pages - COMPLETE with working mutations
 
 ## Phase 8: Bookmarks & History
-- [x] Implement bookmark functionality (add/remove with auth check)
+- [x] Implement bookmark functionality (add/remove with auth check) - COMPLETE with mutations
 - [x] Implement browsing history tracking for logged-in users
 - [x] Create "My Bookmarks" page in Personal Center
 - [x] Create "Browse History" page in Personal Center

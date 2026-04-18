@@ -6,11 +6,14 @@ import { getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
 import { Loader2, ArrowLeft, Bookmark, Share2 } from "lucide-react";
 import { useLocation } from "wouter";
+import { useState, useEffect } from "react";
+import { toast } from "sonner";
 
 export default function CoCreatorDetail() {
   const [, params] = useRoute("/co-creator/:slug");
   const [, setLocation] = useLocation();
   const { user } = useAuth();
+  const [isBookmarked, setIsBookmarked] = useState(false);
 
   const { data: coCreator, isLoading } =
     trpc.coCreators.getBySlug.useQuery(
@@ -18,10 +21,48 @@ export default function CoCreatorDetail() {
       { enabled: !!params?.slug }
     );
 
+  const bookmarkMutation = trpc.bookmarks.addBookmark.useMutation({
+    onSuccess: () => {
+      setIsBookmarked(true);
+      toast.success("已收藏");
+    },
+  });
+
+  const removeBookmarkMutation = trpc.bookmarks.removeBookmark.useMutation({
+    onSuccess: () => {
+      setIsBookmarked(false);
+      toast.success("已取消收藏");
+    },
+  });
+
+  const checkBookmarkStatus = trpc.bookmarks.isBookmarked.useQuery(
+    { contentType: "coCreator", contentId: coCreator?.id || 0 },
+    { enabled: !!user && !!coCreator }
+  );
+
+  useEffect(() => {
+    if (checkBookmarkStatus.data !== undefined) {
+      setIsBookmarked(checkBookmarkStatus.data);
+    }
+  }, [checkBookmarkStatus.data]);
+
   const handleBookmark = () => {
     if (!user) {
       window.location.href = getLoginUrl();
       return;
+    }
+    if (!coCreator) return;
+
+    if (isBookmarked) {
+      removeBookmarkMutation.mutate({
+        contentType: "coCreator",
+        contentId: coCreator.id,
+      });
+    } else {
+      bookmarkMutation.mutate({
+        contentType: "coCreator",
+        contentId: coCreator.id,
+      });
     }
   };
 
@@ -113,9 +154,10 @@ export default function CoCreatorDetail() {
               onClick={handleBookmark}
               variant="outline"
               className="flex-1 gap-2"
+              disabled={bookmarkMutation.isPending || removeBookmarkMutation.isPending}
             >
-              <Bookmark size={16} />
-              收藏
+              <Bookmark size={16} fill={isBookmarked ? "currentColor" : "none"} />
+              {isBookmarked ? "已收藏" : "收藏"}
             </Button>
             <Button
               onClick={handleShare}

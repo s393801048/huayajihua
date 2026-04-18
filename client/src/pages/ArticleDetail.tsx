@@ -7,11 +7,14 @@ import { trpc } from "@/lib/trpc";
 import { Loader2, ArrowLeft, Bookmark, Share2 } from "lucide-react";
 import { useLocation } from "wouter";
 import { Streamdown } from "streamdown";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 export default function ArticleDetail() {
   const [, params] = useRoute("/article/:slug");
   const [, setLocation] = useLocation();
   const { user } = useAuth();
+  const [isBookmarked, setIsBookmarked] = useState(false);
 
   const { data: article, isLoading } = trpc.learning.getArticleBySlug.useQuery(
     { slug: params?.slug || "" },
@@ -21,10 +24,48 @@ export default function ArticleDetail() {
   const { data: relatedArticles } =
     trpc.learning.getFeaturedArticles.useQuery();
 
+  const bookmarkMutation = trpc.bookmarks.addBookmark.useMutation({
+    onSuccess: () => {
+      setIsBookmarked(true);
+      toast.success("已收藏");
+    },
+  });
+
+  const removeBookmarkMutation = trpc.bookmarks.removeBookmark.useMutation({
+    onSuccess: () => {
+      setIsBookmarked(false);
+      toast.success("已取消收藏");
+    },
+  });
+
+  const checkBookmarkStatus = trpc.bookmarks.isBookmarked.useQuery(
+    { contentType: "article", contentId: article?.id || 0 },
+    { enabled: !!user && !!article }
+  );
+
+  useEffect(() => {
+    if (checkBookmarkStatus.data !== undefined) {
+      setIsBookmarked(checkBookmarkStatus.data);
+    }
+  }, [checkBookmarkStatus.data]);
+
   const handleBookmark = () => {
     if (!user) {
       window.location.href = getLoginUrl();
       return;
+    }
+    if (!article) return;
+
+    if (isBookmarked) {
+      removeBookmarkMutation.mutate({
+        contentType: "article",
+        contentId: article.id,
+      });
+    } else {
+      bookmarkMutation.mutate({
+        contentType: "article",
+        contentId: article.id,
+      });
     }
   };
 
@@ -63,7 +104,6 @@ export default function ArticleDetail() {
   return (
     <div className="with-bottom-nav">
       <div className="max-w-2xl mx-auto">
-        {/* Header */}
         <div className="sticky top-0 bg-background border-b z-10 flex items-center gap-3 px-4 py-3">
           <button onClick={() => setLocation("/learning")}>
             <ArrowLeft size={24} />
@@ -73,7 +113,6 @@ export default function ArticleDetail() {
           </h1>
         </div>
 
-        {/* Content */}
         <div className="px-4 py-6 space-y-4">
           {article.coverImage && (
             <img
@@ -98,7 +137,9 @@ export default function ArticleDetail() {
             </p>
           </div>
 
-          <div className="prose prose-sm max-w-none text-foreground">
+          <div
+            className="prose prose-sm max-w-none text-foreground"
+          >
             <Streamdown>{article.content}</Streamdown>
           </div>
 
@@ -108,9 +149,10 @@ export default function ArticleDetail() {
               onClick={handleBookmark}
               variant="outline"
               className="flex-1 gap-2"
+              disabled={bookmarkMutation.isPending || removeBookmarkMutation.isPending}
             >
-              <Bookmark size={16} />
-              收藏
+              <Bookmark size={16} fill={isBookmarked ? "currentColor" : "none"} />
+              {isBookmarked ? "已收藏" : "收藏"}
             </Button>
             <Button
               onClick={handleShare}
