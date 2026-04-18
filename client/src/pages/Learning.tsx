@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { trpc } from "@/lib/trpc";
 import { Loader2 } from "lucide-react";
+import { useState } from "react";
+import { useLocation } from "wouter";
 
 const CATEGORIES = [
   "获客引流",
@@ -13,11 +15,22 @@ const CATEGORIES = [
 ];
 
 export default function Learning() {
-  const { user } = useAuth();
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [, setLocation] = useLocation();
+
   const { data: featured, isLoading: featuredLoading } =
     trpc.learning.getFeaturedArticles.useQuery();
   const { data: latest, isLoading: latestLoading } =
     trpc.learning.getLatestContent.useQuery({ limit: 10 });
+  const { data: categoryArticles, isLoading: categoryLoading } =
+    trpc.learning.getArticlesByCategory.useQuery(
+      { category: selectedCategory || "" },
+      { enabled: !!selectedCategory }
+    );
+
+  const handleArticleClick = (slug: string) => {
+    setLocation(`/article/${slug}`);
+  };
 
   return (
     <div className="with-bottom-nav">
@@ -42,6 +55,7 @@ export default function Learning() {
               {featured.map((article) => (
                 <Card
                   key={article.id}
+                  onClick={() => handleArticleClick(article.slug)}
                   className="p-4 cursor-pointer hover:shadow-md transition-shadow"
                 >
                   <div className="flex items-start gap-3">
@@ -94,17 +108,54 @@ export default function Learning() {
             {CATEGORIES.map((category) => (
               <button
                 key={category}
-                className="chip chip-active whitespace-nowrap"
+                onClick={() =>
+                  setSelectedCategory(
+                    selectedCategory === category ? null : category
+                  )
+                }
+                className={`chip whitespace-nowrap transition-all ${
+                  selectedCategory === category ? "chip-active" : ""
+                }`}
               >
                 {category}
               </button>
             ))}
           </div>
           <div className="space-y-3">
-            {/* Placeholder for category articles */}
-            <Card className="p-4 text-center text-muted-foreground">
-              选择分类查看文章
-            </Card>
+            {selectedCategory ? (
+              categoryLoading ? (
+                <div className="flex justify-center py-8">
+                  <Loader2 className="animate-spin text-[#7a9a65]" size={32} />
+                </div>
+              ) : categoryArticles && categoryArticles.length > 0 ? (
+                categoryArticles.map((article) => (
+                  <Card
+                    key={article.id}
+                    onClick={() => handleArticleClick(article.slug)}
+                    className="p-4 cursor-pointer hover:shadow-md transition-shadow"
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="flex-1">
+                        <h3 className="font-semibold text-sm text-foreground line-clamp-2">
+                          {article.title}
+                        </h3>
+                        <p className="text-xs text-muted-foreground mt-2">
+                          {article.author} · {article.viewCount} 次阅读
+                        </p>
+                      </div>
+                    </div>
+                  </Card>
+                ))
+              ) : (
+                <p className="text-muted-foreground text-sm text-center py-4">
+                  暂无该分类文章
+                </p>
+              )
+            ) : (
+              <p className="text-muted-foreground text-sm text-center py-4">
+                选择分类查看文章
+              </p>
+            )}
           </div>
         </section>
 
@@ -122,6 +173,7 @@ export default function Learning() {
               {latest.map((item) => (
                 <Card
                   key={item.id}
+                  onClick={() => handleArticleClick(item.slug)}
                   className="p-4 cursor-pointer hover:shadow-md transition-shadow"
                 >
                   <div className="flex items-start gap-3">

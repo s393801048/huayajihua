@@ -4,10 +4,32 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
 import { Star, Clock, FileText, Info, MessageSquare } from "lucide-react";
+import { useLocation } from "wouter";
 
 export default function PersonalCenter() {
   const { user, logout } = useAuth();
+  const [, setLocation] = useLocation();
   const { data: stats } = trpc.community.getStats.useQuery();
+
+  const handleMenuClick = (id: string) => {
+    switch (id) {
+      case "bookmarks":
+        setLocation("/bookmarks");
+        break;
+      case "history":
+        setLocation("/history");
+        break;
+      case "registrations":
+        setLocation("/my-registrations");
+        break;
+      case "about":
+        setLocation("/about");
+        break;
+      case "feedback":
+        setLocation("/feedback");
+        break;
+    }
+  };
 
   const menuItems = [
     { icon: Star, label: "收藏", id: "bookmarks" },
@@ -76,6 +98,7 @@ export default function PersonalCenter() {
             return (
               <button
                 key={item.id}
+                onClick={() => handleMenuClick(item.id)}
                 className={`w-full flex items-center justify-between px-4 py-4 text-left hover:bg-muted transition-colors ${
                   index !== menuItems.length - 1 ? "border-b" : ""
                 }`}

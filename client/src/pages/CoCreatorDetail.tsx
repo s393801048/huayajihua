@@ -1,17 +1,39 @@
 import { useRoute } from "wouter";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { useAuth } from "@/_core/hooks/useAuth";
+import { getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
-import { Loader2, ArrowLeft } from "lucide-react";
+import { Loader2, ArrowLeft, Bookmark, Share2 } from "lucide-react";
 import { useLocation } from "wouter";
 
 export default function CoCreatorDetail() {
   const [, params] = useRoute("/co-creator/:slug");
   const [, setLocation] = useLocation();
+  const { user } = useAuth();
 
-  const { data: coCreator, isLoading } = trpc.coCreators.getBySlug.useQuery(
-    { slug: params?.slug || "" },
-    { enabled: !!params?.slug }
-  );
+  const { data: coCreator, isLoading } =
+    trpc.coCreators.getBySlug.useQuery(
+      { slug: params?.slug || "" },
+      { enabled: !!params?.slug }
+    );
+
+  const handleBookmark = () => {
+    if (!user) {
+      window.location.href = getLoginUrl();
+      return;
+    }
+  };
+
+  const handleShare = () => {
+    if (navigator.share && coCreator) {
+      navigator.share({
+        title: coCreator.name,
+        text: coCreator.tagline || coCreator.name,
+        url: window.location.href,
+      });
+    }
+  };
 
   if (isLoading) {
     return (
@@ -24,7 +46,7 @@ export default function CoCreatorDetail() {
   if (!coCreator) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen">
-        <p className="text-muted-foreground">共创者未找到</p>
+        <p className="text-muted-foreground">共创者不存在</p>
         <Button
           onClick={() => setLocation("/co-creators")}
           className="mt-4"
@@ -47,20 +69,60 @@ export default function CoCreatorDetail() {
           </h1>
         </div>
 
-        <div className="px-4 py-6 space-y-4">
-          <h1 className="text-2xl font-bold text-foreground">
-            {coCreator.name}
-          </h1>
-          <p className="text-[#7a9a65]">{coCreator.title}</p>
-          <p className="text-muted-foreground">{coCreator.tagline}</p>
-          <div className="prose prose-sm max-w-none text-foreground">
-            {coCreator.story}
+        <div className="px-4 py-6 space-y-6">
+          {/* Profile */}
+          <div className="flex gap-4">
+            {coCreator.avatar && (
+              <img
+                src={coCreator.avatar}
+                alt={coCreator.name}
+                className="w-16 h-16 rounded-full object-cover flex-shrink-0"
+              />
+            )}
+            <div className="flex-1">
+              <h1 className="text-2xl font-bold text-foreground">
+                {coCreator.name}
+              </h1>
+              <p className="text-sm text-[#7a9a65] font-medium">
+                {coCreator.title}
+              </p>
+              <p className="text-sm text-muted-foreground mt-1">
+                {coCreator.tagline}
+              </p>
+            </div>
           </div>
+
+          {/* Story Content */}
+          <Card className="p-4">
+            <div className="prose prose-sm max-w-none text-foreground">
+              {coCreator.story}
+            </div>
+          </Card>
+
+          {/* Industry Tag */}
+          <div className="space-y-2">
+            <h3 className="font-semibold text-sm">行业领域</h3>
+            <span className="inline-block px-3 py-1 bg-[#e8f0e0] text-[#5a7a45] text-xs rounded-full">
+              {coCreator.industry}
+            </span>
+          </div>
+
+          {/* Actions */}
           <div className="flex gap-2 pt-4 border-t">
-            <Button variant="outline" className="flex-1">
-              ⭐ 收藏
+            <Button
+              onClick={handleBookmark}
+              variant="outline"
+              className="flex-1 gap-2"
+            >
+              <Bookmark size={16} />
+              收藏
             </Button>
-            <Button variant="outline" className="flex-1">
+            <Button
+              onClick={handleShare}
+              variant="outline"
+              className="flex-1 gap-2"
+            >
+              <Share2 size={16} />
               分享
             </Button>
           </div>

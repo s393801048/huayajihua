@@ -3,6 +3,7 @@ import { Card } from "@/components/ui/card";
 import { trpc } from "@/lib/trpc";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
+import { useLocation } from "wouter";
 
 const INDUSTRIES = [
   "农场",
@@ -16,9 +17,18 @@ const INDUSTRIES = [
 
 export default function CoCreators() {
   const [selectedIndustry, setSelectedIndustry] = useState("农场");
+  const [, setLocation] = useLocation();
   const { data: coCreators, isLoading } = trpc.coCreators.getByIndustry.useQuery({
     industry: selectedIndustry,
   });
+
+  const handleCoCreatorClick = (slug: string) => {
+    setLocation(`/co-creator/${slug}`);
+  };
+
+  const handleApplyClick = () => {
+    setLocation("/co-creator-apply");
+  };
 
   return (
     <div className="with-bottom-nav">
@@ -26,6 +36,7 @@ export default function CoCreators() {
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-bold">共创者</h1>
           <Button
+            onClick={handleApplyClick}
             variant="outline"
             size="sm"
             className="border-white text-white hover:bg-white hover:text-[#7a9a65]"
@@ -61,9 +72,10 @@ export default function CoCreators() {
           </div>
         ) : coCreators && coCreators.length > 0 ? (
           <div className="space-y-4">
-            {coCreators.map((creator) => (
+            {coCreators.map((creator: any) => (
               <Card
                 key={creator.id}
+                onClick={() => handleCoCreatorClick(creator.slug)}
                 className="p-4 cursor-pointer hover:shadow-md transition-shadow"
               >
                 <div className="space-y-3">

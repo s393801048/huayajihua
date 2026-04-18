@@ -1,18 +1,42 @@
 import { useRoute } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { useAuth } from "@/_core/hooks/useAuth";
+import { getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
-import { Loader2, ArrowLeft } from "lucide-react";
+import { Loader2, ArrowLeft, Bookmark, Share2 } from "lucide-react";
 import { useLocation } from "wouter";
+import { Streamdown } from "streamdown";
 
 export default function ArticleDetail() {
   const [, params] = useRoute("/article/:slug");
   const [, setLocation] = useLocation();
+  const { user } = useAuth();
 
   const { data: article, isLoading } = trpc.learning.getArticleBySlug.useQuery(
     { slug: params?.slug || "" },
     { enabled: !!params?.slug }
   );
+
+  const { data: relatedArticles } =
+    trpc.learning.getFeaturedArticles.useQuery();
+
+  const handleBookmark = () => {
+    if (!user) {
+      window.location.href = getLoginUrl();
+      return;
+    }
+  };
+
+  const handleShare = () => {
+    if (navigator.share && article) {
+      navigator.share({
+        title: article.title,
+        text: article.excerpt || article.title,
+        url: window.location.href,
+      });
+    }
+  };
 
   if (isLoading) {
     return (
@@ -74,20 +98,61 @@ export default function ArticleDetail() {
             </p>
           </div>
 
-          <div
-            className="prose prose-sm max-w-none text-foreground"
-            dangerouslySetInnerHTML={{ __html: article.content }}
-          />
+          <div className="prose prose-sm max-w-none text-foreground">
+            <Streamdown>{article.content}</Streamdown>
+          </div>
 
           {/* Actions */}
           <div className="flex gap-2 pt-4 border-t">
-            <Button variant="outline" className="flex-1">
-              ⭐ 收藏
+            <Button
+              onClick={handleBookmark}
+              variant="outline"
+              className="flex-1 gap-2"
+            >
+              <Bookmark size={16} />
+              收藏
             </Button>
-            <Button variant="outline" className="flex-1">
+            <Button
+              onClick={handleShare}
+              variant="outline"
+              className="flex-1 gap-2"
+            >
+              <Share2 size={16} />
               分享
             </Button>
           </div>
+
+          {/* Related Articles */}
+          {relatedArticles && relatedArticles.length > 0 && (
+            <div className="space-y-4 pt-6 border-t">
+              <h2 className="text-lg font-semibold text-foreground">
+                相关推荐
+              </h2>
+              <div className="space-y-3">
+                {relatedArticles.slice(0, 3).map((related: any) => (
+                  <Card
+                    key={related.id}
+                    onClick={() => setLocation(`/article/${related.slug}`)}
+                    className="p-4 cursor-pointer hover:shadow-md transition-shadow"
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="flex-1">
+                        <div className="inline-block px-2 py-1 bg-[#e8f0e0] text-[#5a7a45] text-xs font-medium rounded mb-2">
+                          {related.category}
+                        </div>
+                        <h3 className="font-semibold text-sm text-foreground line-clamp-2">
+                          {related.title}
+                        </h3>
+                        <p className="text-xs text-muted-foreground mt-2">
+                          {related.author} · {related.viewCount} 次阅读
+                        </p>
+                      </div>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

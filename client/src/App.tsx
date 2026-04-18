@@ -13,11 +13,19 @@ import ArticleDetail from "./pages/ArticleDetail";
 import ActivityDetail from "./pages/ActivityDetail";
 import CoCreatorDetail from "./pages/CoCreatorDetail";
 import AdminPanel from "./pages/AdminPanel";
+import Bookmarks from "./pages/Bookmarks";
+import History from "./pages/History";
+import About from "./pages/About";
+import Feedback from "./pages/Feedback";
 
 const isDetailPage = (path: string) =>
   path.startsWith("/article/") ||
   path.startsWith("/activity/") ||
-  path.startsWith("/co-creator/");
+  path.startsWith("/co-creator/") ||
+  path.startsWith("/bookmarks") ||
+  path.startsWith("/history") ||
+  path.startsWith("/about") ||
+  path.startsWith("/feedback");
 
 function Router() {
   const [location] = useLocation();
@@ -33,10 +41,15 @@ function Router() {
           <Route path={"/learning"} component={Learning} />
           <Route path={"/activities"} component={Activities} />
           <Route path={"/co-creators"} component={CoCreators} />
+          <Route path={"/me"} component={PersonalCenter} />
           <Route path={"/personal"} component={PersonalCenter} />
           <Route path={"/article/:slug"} component={ArticleDetail} />
           <Route path={"/activity/:slug"} component={ActivityDetail} />
           <Route path={"/co-creator/:slug"} component={CoCreatorDetail} />
+          <Route path={"/bookmarks"} component={Bookmarks} />
+          <Route path={"/history"} component={History} />
+          <Route path={"/about"} component={About} />
+          <Route path={"/feedback"} component={Feedback} />
           <Route path={"/admin/*"} component={AdminPanel} />
           <Route path={"/404"} component={NotFound} />
           <Route component={NotFound} />
