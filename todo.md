@@ -191,3 +191,14 @@ All core features have been implemented, tested, and optimized. The application 
 **TypeScript**: No compilation errors
 **Dev Server**: Running cleanly
 **Completion**: 95% - Core features complete, admin create/edit in progress
+
+
+## Critical Fixes Required (User Feedback)
+- [ ] Fix article detail page to display COMPLETE markdown content (not just excerpt)
+- [ ] Add complete activity descriptions and details to activity detail pages
+- [ ] Enhance co-creator page: add "全部" (All) category filter
+- [ ] Generate co-creator business descriptions and images
+- [ ] Add mock data to bookmarks page
+- [ ] Add mock data to browsing history page
+- [ ] Add mock data to my registrations page
+- [ ] Verify all content displays properly in detail pages

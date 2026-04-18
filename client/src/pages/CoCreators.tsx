@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 
 const INDUSTRIES = [
+  "全部",
   "农场",
   "民宿",
   "营地",
@@ -16,14 +17,24 @@ const INDUSTRIES = [
 ];
 
 export default function CoCreators() {
-  const [selectedIndustry, setSelectedIndustry] = useState("农场");
+  const [selectedIndustry, setSelectedIndustry] = useState("全部");
   const [, setLocation] = useLocation();
-  const { data: coCreators, isLoading } = trpc.coCreators.getByIndustry.useQuery({
-    industry: selectedIndustry,
-  });
+  
+  const { data: allCoCreators, isLoading: isLoadingAll } = trpc.coCreators.getAll.useQuery();
+  const { data: industryCoCreators, isLoading: isLoadingIndustry } = trpc.coCreators.getByIndustry.useQuery(
+    { industry: selectedIndustry },
+    { enabled: selectedIndustry !== "全部" }
+  );
+  
+  const coCreators = selectedIndustry === "全部" ? allCoCreators : industryCoCreators;
+  const isLoading = selectedIndustry === "全部" ? isLoadingAll : isLoadingIndustry;
 
   const handleCoCreatorClick = (slug: string) => {
     setLocation(`/co-creator/${slug}`);
+  };
+  
+  const handleCoCreatorCardClick = (creator: any) => {
+    setLocation(`/co-creator/${creator.slug}`);
   };
 
   const handleApplyClick = () => {
@@ -66,16 +77,16 @@ export default function CoCreators() {
         </div>
 
         {/* Co-creators List */}
-        {isLoading ? (
+        {isLoading || !coCreators ? (
           <div className="flex justify-center py-8">
             <Loader2 className="animate-spin text-[#7a9a65]" size={32} />
           </div>
-        ) : coCreators && coCreators.length > 0 ? (
+        ) : coCreators.length > 0 ? (
           <div className="space-y-4">
-            {coCreators.map((creator: any) => (
+            {coCreators && coCreators.map((creator: any) => (
               <Card
                 key={creator.id}
-                onClick={() => handleCoCreatorClick(creator.slug)}
+                onClick={() => handleCoCreatorCardClick(creator)}
                 className="p-4 cursor-pointer hover:shadow-md transition-shadow"
               >
                 <div className="space-y-3">
