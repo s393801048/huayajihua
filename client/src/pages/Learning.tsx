@@ -54,32 +54,38 @@ export default function Learning() {
       <HeroSection />
 
       {/* Header */}
-      <div className="bg-gradient-to-r from-[#7a9a65] to-[#a8c090] text-white py-6 px-4">
-        <h1 className="text-2xl font-bold">学习</h1>
-        <p className="text-sm opacity-90 mt-1">乡村创业知识库</p>
+      <div className="bg-gradient-to-r from-[#7a9a65] to-[#a8c090] text-white py-4 sm:py-6 px-3 sm:px-4">
+        <h1 className="text-xl sm:text-2xl font-bold font-serif">学习</h1>
+        <p className="text-xs sm:text-sm opacity-90 mt-1">乡村创业知识库</p>
       </div>
 
-      <div className="max-w-2xl mx-auto px-4 py-6 space-y-8 pb-8">
+      <div className="max-w-2xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-6 sm:space-y-8 pb-8">
         {/* Search Bar */}
-        <section className="sticky top-0 bg-background z-30 -mx-4 px-4 py-4 border-b">
+        <section className="sticky top-0 bg-background z-30 -mx-3 sm:-mx-4 px-3 sm:px-4 py-3 sm:py-4 border-b">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" size={20} />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" size={18} />
             <Input
               type="text"
               placeholder="搜索文章标题或关键词..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 pr-10 py-2 rounded-lg border border-[#7a9a65]/20 focus:border-[#7a9a65] focus:ring-[#7a9a65]/20"
+              className="pl-10 pr-10 py-2 sm:py-3 text-sm sm:text-base rounded-lg border border-[#7a9a65]/20 focus:border-[#7a9a65] focus:ring-[#7a9a65]/20"
             />
             {searchQuery && (
               <button
                 onClick={handleClearSearch}
                 className="absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-foreground"
               >
-                <X size={20} />
+                <X size={18} />
               </button>
             )}
           </div>
+          {/* Search Results Count */}
+          {isSearching && searchResults && (
+            <div className="text-xs sm:text-sm text-muted-foreground mt-2">
+              找到 {searchResults.length} 篇相关文章
+            </div>
+          )}
         </section>
 
         {/* Search Results */}
