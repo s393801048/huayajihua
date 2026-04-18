@@ -54,22 +54,26 @@ export const appRouter = router({
     getUpcomingActivity: publicProcedure.query(() =>
       db.getUpcomingActivity()
     ),
-    getPastEventReplays: publicProcedure
-      .input(z.object({ limit: z.number().default(10) }))
-      .query(({ input }) =>
-        db.getPastEventReplays(input.limit)
-      ),
     getFutureEventPreviews: publicProcedure
       .input(z.object({ limit: z.number().default(5) }))
       .query(({ input }) =>
         db.getFutureEventPreviews(input.limit)
+      ),
+    getPastEventReplays: publicProcedure
+      .input(z.object({ limit: z.number().default(10) }))
+      .query(({ input }) =>
+        db.getPastEventReplays(input.limit)
       ),
     getActivityBySlug: publicProcedure
       .input(z.object({ slug: z.string() }))
       .query(({ input }) =>
         db.getActivityBySlug(input.slug)
       ),
-    registerForActivity: protectedProcedure
+  }),
+
+  // Activities Registration
+  activityRegistrations: router({
+    register: protectedProcedure
       .input(z.object({ activityId: z.number() }))
       .mutation(async ({ input, ctx }) => {
         await db.registerForActivity(ctx.user.id, input.activityId);
@@ -95,6 +99,36 @@ export const appRouter = router({
       .query(({ input }) =>
         db.getCoCreatorBySlug(input.slug)
       ),
+    submitApplication: protectedProcedure
+      .input(z.object({
+        name: z.string(),
+        industry: z.enum(["农场", "民宿", "营地", "村咖", "非遗手作", "策划运营", "技术AI"]),
+        title: z.string(),
+        tagline: z.string().optional(),
+        story: z.string(),
+        proofImageUrl: z.string(),
+        proofType: z.enum(["xiaohongshu", "douyin", "meituan", "license"]).default("license"),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const user = await db.getUserByOpenId(ctx.user.openId);
+        if (!user) throw new Error("User not found");
+        
+        await db.submitCoCreatorApplication({
+          userId: ctx.user.id,
+          name: input.name,
+          email: user.email || '',
+          industry: input.industry,
+          title: input.title,
+          tagline: input.tagline || '',
+          story: input.story,
+          proofImageUrl: input.proofImageUrl,
+          proofType: input.proofType,
+          status: 'pending',
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        });
+        return { success: true };
+      }),
   }),
 
   // Bookmarks

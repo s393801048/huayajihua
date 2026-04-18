@@ -10,7 +10,7 @@ export default function MyRegistrations() {
   const [, setLocation] = useLocation();
   const { user } = useAuth();
   const { data: registrations, isLoading } =
-    trpc.activities.getUserRegistrations.useQuery(undefined, {
+    trpc.activityRegistrations.getUserRegistrations.useQuery(undefined, {
       enabled: !!user,
     });
 

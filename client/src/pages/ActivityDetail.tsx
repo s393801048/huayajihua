@@ -20,7 +20,7 @@ export default function ActivityDetail() {
     { enabled: !!params?.slug }
   );
 
-  const registerMutation = trpc.activities.registerForActivity.useMutation({
+  const registerMutation = trpc.activityRegistrations.register.useMutation({
     onSuccess: () => {
       toast.success("报名成功！");
     },
