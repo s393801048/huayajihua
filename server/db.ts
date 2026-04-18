@@ -1,11 +1,21 @@
-import { eq } from "drizzle-orm";
+import { eq, desc, and, like } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
-import { ENV } from './_core/env';
+import {
+  InsertUser,
+  users,
+  articles,
+  activities,
+  coCreators,
+  bookmarks,
+  browsingHistory,
+  activityRegistrations,
+  coCreatorApplications,
+  communityStats,
+} from "../drizzle/schema";
+import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
-// Lazily create the drizzle instance so local tooling can run without a DB.
 export async function getDb() {
   if (!_db && process.env.DATABASE_URL) {
     try {
@@ -35,7 +45,7 @@ export async function upsertUser(user: InsertUser): Promise<void> {
     };
     const updateSet: Record<string, unknown> = {};
 
-    const textFields = ["name", "email", "loginMethod"] as const;
+    const textFields = ["name", "email", "loginMethod", "avatar"] as const;
     type TextField = (typeof textFields)[number];
 
     const assignNullable = (field: TextField) => {
@@ -56,8 +66,8 @@ export async function upsertUser(user: InsertUser): Promise<void> {
       values.role = user.role;
       updateSet.role = user.role;
     } else if (user.openId === ENV.ownerOpenId) {
-      values.role = 'admin';
-      updateSet.role = 'admin';
+      values.role = "admin";
+      updateSet.role = "admin";
     }
 
     if (!values.lastSignedIn) {
@@ -84,9 +94,436 @@ export async function getUserByOpenId(openId: string) {
     return undefined;
   }
 
-  const result = await db.select().from(users).where(eq(users.openId, openId)).limit(1);
+  const result = await db
+    .select()
+    .from(users)
+    .where(eq(users.openId, openId))
+    .limit(1);
 
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+// ============ ARTICLES ============
+
+export async function getFeaturedArticles(limit = 5) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return db
+    .select()
+    .from(articles)
+    .where(eq(articles.isFeatured, true))
+    .orderBy(desc(articles.publishedAt))
+    .limit(limit);
+}
+
+export async function getArticlesByCategory(
+  category: string,
+  limit = 10,
+  offset = 0
+) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return db
+    .select()
+    .from(articles)
+    .where(eq(articles.category, category as any))
+    .orderBy(desc(articles.publishedAt))
+    .limit(limit)
+    .offset(offset);
+}
+
+export async function getSerializedChapters(bookTitle: string) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return db
+    .select()
+    .from(articles)
+    .where(
+      and(
+        eq(articles.isSerializedChapter, true),
+        eq(articles.bookTitle, bookTitle)
+      )
+    )
+    .orderBy(articles.chapterNumber);
+}
+
+export async function getArticleBySlug(slug: string) {
+  const db = await getDb();
+  if (!db) return null;
+
+  const result = await db
+    .select()
+    .from(articles)
+    .where(eq(articles.slug, slug))
+    .limit(1);
+
+  return result.length > 0 ? result[0] : null;
+}
+
+export async function getArticleById(id: number) {
+  const db = await getDb();
+  if (!db) return null;
+
+  const result = await db
+    .select()
+    .from(articles)
+    .where(eq(articles.id, id))
+    .limit(1);
+
+  return result.length > 0 ? result[0] : null;
+}
+
+export async function getLatestContent(limit = 10) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return db
+    .select()
+    .from(articles)
+    .orderBy(desc(articles.publishedAt))
+    .limit(limit);
+}
+
+// ============ ACTIVITIES ============
+
+export async function getUpcomingActivity() {
+  const db = await getDb();
+  if (!db) return null;
+
+  const result = await db
+    .select()
+    .from(activities)
+    .where(eq(activities.eventType, "upcoming"))
+    .orderBy(activities.startDate)
+    .limit(1);
+
+  return result.length > 0 ? result[0] : null;
+}
+
+export async function getPastEventReplays(limit = 10) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return db
+    .select()
+    .from(activities)
+    .where(eq(activities.eventType, "past"))
+    .orderBy(desc(activities.startDate))
+    .limit(limit);
+}
+
+export async function getFutureEventPreviews(limit = 5) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return db
+    .select()
+    .from(activities)
+    .where(eq(activities.eventType, "preview"))
+    .orderBy(activities.startDate)
+    .limit(limit);
+}
+
+export async function getActivityBySlug(slug: string) {
+  const db = await getDb();
+  if (!db) return null;
+
+  const result = await db
+    .select()
+    .from(activities)
+    .where(eq(activities.slug, slug))
+    .limit(1);
+
+  return result.length > 0 ? result[0] : null;
+}
+
+export async function getActivityById(id: number) {
+  const db = await getDb();
+  if (!db) return null;
+
+  const result = await db
+    .select()
+    .from(activities)
+    .where(eq(activities.id, id))
+    .limit(1);
+
+  return result.length > 0 ? result[0] : null;
+}
+
+// ============ CO-CREATORS ============
+
+export async function getAllCoCreators() {
+  const db = await getDb();
+  if (!db) return [];
+
+  return db.select().from(coCreators).orderBy(desc(coCreators.createdAt));
+}
+
+export async function getCoCreatorsByIndustry(industry: string) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return db
+    .select()
+    .from(coCreators)
+    .where(eq(coCreators.industry, industry as any))
+    .orderBy(desc(coCreators.createdAt));
+}
+
+export async function getCoCreatorBySlug(slug: string) {
+  const db = await getDb();
+  if (!db) return null;
+
+  const result = await db
+    .select()
+    .from(coCreators)
+    .where(eq(coCreators.slug, slug))
+    .limit(1);
+
+  return result.length > 0 ? result[0] : null;
+}
+
+export async function getCoCreatorById(id: number) {
+  const db = await getDb();
+  if (!db) return null;
+
+  const result = await db
+    .select()
+    .from(coCreators)
+    .where(eq(coCreators.id, id))
+    .limit(1);
+
+  return result.length > 0 ? result[0] : null;
+}
+
+// ============ BOOKMARKS ============
+
+export async function getUserBookmarks(userId: number, contentType: string) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return db
+    .select()
+    .from(bookmarks)
+    .where(
+      and(
+        eq(bookmarks.userId, userId),
+        eq(bookmarks.contentType, contentType as any)
+      )
+    );
+}
+
+export async function addBookmark(
+  userId: number,
+  contentType: string,
+  contentId: number
+) {
+  const db = await getDb();
+  if (!db) return null;
+
+  const result = await db.insert(bookmarks).values({
+    userId,
+    contentType: contentType as any,
+    contentId,
+  });
+
+  return result;
+}
+
+export async function removeBookmark(
+  userId: number,
+  contentType: string,
+  contentId: number
+) {
+  const db = await getDb();
+  if (!db) return null;
+
+  return db
+    .delete(bookmarks)
+    .where(
+      and(
+        eq(bookmarks.userId, userId),
+        eq(bookmarks.contentType, contentType as any),
+        eq(bookmarks.contentId, contentId)
+      )
+    );
+}
+
+export async function isBookmarked(
+  userId: number,
+  contentType: string,
+  contentId: number
+) {
+  const db = await getDb();
+  if (!db) return false;
+
+  const result = await db
+    .select()
+    .from(bookmarks)
+    .where(
+      and(
+        eq(bookmarks.userId, userId),
+        eq(bookmarks.contentType, contentType as any),
+        eq(bookmarks.contentId, contentId)
+      )
+    )
+    .limit(1);
+
+  return result.length > 0;
+}
+
+// ============ BROWSING HISTORY ============
+
+export async function addToHistory(
+  userId: number,
+  contentType: string,
+  contentId: number
+) {
+  const db = await getDb();
+  if (!db) return null;
+
+  return db.insert(browsingHistory).values({
+    userId,
+    contentType: contentType as any,
+    contentId,
+  });
+}
+
+export async function getUserHistory(userId: number, limit = 20) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return db
+    .select()
+    .from(browsingHistory)
+    .where(eq(browsingHistory.userId, userId))
+    .orderBy(desc(browsingHistory.viewedAt))
+    .limit(limit);
+}
+
+// ============ ACTIVITY REGISTRATIONS ============
+
+export async function registerForActivity(userId: number, activityId: number) {
+  const db = await getDb();
+  if (!db) return null;
+
+  return db.insert(activityRegistrations).values({
+    userId,
+    activityId,
+  });
+}
+
+export async function isRegisteredForActivity(
+  userId: number,
+  activityId: number
+) {
+  const db = await getDb();
+  if (!db) return false;
+
+  const result = await db
+    .select()
+    .from(activityRegistrations)
+    .where(
+      and(
+        eq(activityRegistrations.userId, userId),
+        eq(activityRegistrations.activityId, activityId)
+      )
+    )
+    .limit(1);
+
+  return result.length > 0;
+}
+
+export async function getUserRegistrations(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return db
+    .select()
+    .from(activityRegistrations)
+    .where(eq(activityRegistrations.userId, userId));
+}
+
+// ============ CO-CREATOR APPLICATIONS ============
+
+export async function submitCoCreatorApplication(
+  data: typeof coCreatorApplications.$inferInsert
+) {
+  const db = await getDb();
+  if (!db) return null;
+
+  const result = await db.insert(coCreatorApplications).values(data);
+  return result;
+}
+
+export async function getCoCreatorApplications(status?: string) {
+  const db = await getDb();
+  if (!db) return [];
+
+  if (status) {
+    return db
+      .select()
+      .from(coCreatorApplications)
+      .where(eq(coCreatorApplications.status, status as any))
+      .orderBy(desc(coCreatorApplications.createdAt));
+  }
+
+  return db
+    .select()
+    .from(coCreatorApplications)
+    .orderBy(desc(coCreatorApplications.createdAt));
+}
+
+export async function updateApplicationStatus(
+  applicationId: number,
+  status: string,
+  rejectionReason?: string
+) {
+  const db = await getDb();
+  if (!db) return null;
+
+  const updateData: Record<string, any> = {
+    status: status as any,
+    updatedAt: new Date(),
+  };
+
+  if (rejectionReason) {
+    updateData.rejectionReason = rejectionReason;
+  }
+
+  return db
+    .update(coCreatorApplications)
+    .set(updateData)
+    .where(eq(coCreatorApplications.id, applicationId));
+}
+
+// ============ COMMUNITY STATS ============
+
+export async function getCommunityStats() {
+  const db = await getDb();
+  if (!db) return null;
+
+  const result = await db.select().from(communityStats).limit(1);
+  return result.length > 0 ? result[0] : null;
+}
+
+export async function updateCommunityStats(data: Partial<typeof communityStats.$inferInsert>) {
+  const db = await getDb();
+  if (!db) return null;
+
+  const stats = await getCommunityStats();
+  if (stats) {
+    return db
+      .update(communityStats)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(communityStats.id, stats.id));
+  } else {
+    return db.insert(communityStats).values({
+      ...data,
+      updatedAt: new Date(),
+    });
+  }
+}

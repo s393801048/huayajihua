@@ -1,35 +1,56 @@
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
-import { Route, Switch } from "wouter";
+import { Route, Switch, useLocation } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
-import Home from "./pages/Home";
+import BottomNavigation from "./components/BottomNavigation";
+import Learning from "./pages/Learning";
+import Activities from "./pages/Activities";
+import CoCreators from "./pages/CoCreators";
+import PersonalCenter from "./pages/PersonalCenter";
+import ArticleDetail from "./pages/ArticleDetail";
+import ActivityDetail from "./pages/ActivityDetail";
+import CoCreatorDetail from "./pages/CoCreatorDetail";
+import AdminPanel from "./pages/AdminPanel";
+
+const isDetailPage = (path: string) =>
+  path.startsWith("/article/") ||
+  path.startsWith("/activity/") ||
+  path.startsWith("/co-creator/");
 
 function Router() {
-  // make sure to consider if you need authentication for certain routes
+  const [location] = useLocation();
+
+  // Don't show bottom nav on admin pages or detail pages
+  const showBottomNav = !location.startsWith("/admin") && !isDetailPage(location);
+
   return (
-    <Switch>
-      <Route path={"/"} component={Home} />
-      <Route path={"/404"} component={NotFound} />
-      {/* Final fallback route */}
-      <Route component={NotFound} />
-    </Switch>
+    <div className="flex flex-col min-h-screen bg-background">
+      <div className="flex-1 overflow-y-auto">
+        <Switch>
+          <Route path={"/"} component={Learning} />
+          <Route path={"/learning"} component={Learning} />
+          <Route path={"/activities"} component={Activities} />
+          <Route path={"/co-creators"} component={CoCreators} />
+          <Route path={"/personal"} component={PersonalCenter} />
+          <Route path={"/article/:slug"} component={ArticleDetail} />
+          <Route path={"/activity/:slug"} component={ActivityDetail} />
+          <Route path={"/co-creator/:slug"} component={CoCreatorDetail} />
+          <Route path={"/admin/*"} component={AdminPanel} />
+          <Route path={"/404"} component={NotFound} />
+          <Route component={NotFound} />
+        </Switch>
+      </div>
+      {showBottomNav && <BottomNavigation />}
+    </div>
   );
 }
-
-// NOTE: About Theme
-// - First choose a default theme according to your design style (dark or light bg), than change color palette in index.css
-//   to keep consistent foreground/background color across components
-// - If you want to make theme switchable, pass `switchable` ThemeProvider and use `useTheme` hook
 
 function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider
-        defaultTheme="light"
-        // switchable
-      >
+      <ThemeProvider defaultTheme="light">
         <TooltipProvider>
           <Toaster />
           <Router />
