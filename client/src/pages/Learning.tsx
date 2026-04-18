@@ -1,4 +1,3 @@
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { trpc } from "@/lib/trpc";
@@ -49,54 +48,47 @@ export default function Learning() {
   const displayArticles = isSearching ? searchResults : categoryArticles;
   const isLoading = isSearching ? searchLoading : categoryLoading;
 
+  // Helper function to strip HTML tags and count characters
+  const getContentLength = (content: string | undefined): number => {
+    if (!content) return 0;
+    // Remove HTML tags
+    const plainText = content.replace(/<[^>]*>/g, "");
+    return plainText.length;
+  };
+
   return (
     <div>
       {/* Hero Section */}
       <HeroSection />
 
-      {/* Header */}
-      <div className="bg-gradient-to-r from-[#7a9a65] to-[#a8c090] text-white py-4 sm:py-6 px-3 sm:px-4">
-        <h1 className="text-xl sm:text-2xl font-bold font-serif">学习</h1>
-        <p className="text-xs sm:text-sm opacity-90 mt-1">乡村创业知识库</p>
-      </div>
-
-      <div className="max-w-2xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-6 sm:space-y-8 pb-8">
+      <div className="max-w-2xl mx-auto px-4 py-8 space-y-8 pb-8">
         {/* AI Assistant Card */}
         <AIAssistantCard />
 
         {/* Search Bar */}
-        <section className="sticky top-0 bg-background z-30 -mx-3 sm:-mx-4 px-3 sm:px-4 py-3 sm:py-4 border-b">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" size={18} />
-            <Input
-              type="text"
-              placeholder="搜索文章标题或关键词..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 pr-10 py-2 sm:py-3 text-sm sm:text-base rounded-lg border border-[#7a9a65]/20 focus:border-[#7a9a65] focus:ring-[#7a9a65]/20"
-            />
-            {searchQuery && (
-              <button
-                onClick={handleClearSearch}
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-foreground"
-              >
-                <X size={18} />
-              </button>
-            )}
-          </div>
-          {/* Search Results Count */}
-          {isSearching && searchResults && (
-            <div className="text-xs sm:text-sm text-muted-foreground mt-2">
-              找到 {searchResults.length} 篇相关文章
-            </div>
+        <div className="relative">
+          <Search className="absolute left-3 top-3 text-muted-foreground" size={18} />
+          <Input
+            placeholder="搜索文章..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-10 pr-10"
+          />
+          {searchQuery && (
+            <button
+              onClick={handleClearSearch}
+              className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"
+            >
+              <X size={18} />
+            </button>
           )}
-        </section>
+        </div>
 
         {/* Search Results */}
         {isSearching && (
           <section>
             <h2 className="text-lg font-semibold mb-4 text-foreground">
-              搜索结果 ({searchResults?.length || 0})
+              搜索结果
             </h2>
             {searchLoading ? (
               <div className="flex justify-center py-8">
@@ -112,8 +104,13 @@ export default function Learning() {
                   >
                     <div className="flex items-start gap-3">
                       <div className="flex-1">
-                        <div className="inline-block bg-[#7a9a65] text-white text-xs px-2 py-1 rounded mb-2">
-                          {article.category}
+                        <div className="flex items-center justify-between mb-2">
+                          <div className="inline-block bg-[#7a9a65] text-white text-xs px-2 py-1 rounded">
+                            {article.category}
+                          </div>
+                          <span className="text-xs bg-[#e8f0e0] text-[#5a7a45] px-2 py-1 rounded whitespace-nowrap ml-2">
+                            {getContentLength(article.content)}字
+                          </span>
                         </div>
                         <h3 className="font-semibold text-foreground line-clamp-2">
                           {article.title}
@@ -155,8 +152,13 @@ export default function Learning() {
                     >
                       <div className="flex items-start gap-3">
                         <div className="flex-1">
-                          <div className="inline-block bg-[#7a9a65] text-white text-xs px-2 py-1 rounded mb-2">
-                            {article.category}
+                          <div className="flex items-center justify-between mb-2">
+                            <div className="inline-block bg-[#7a9a65] text-white text-xs px-2 py-1 rounded">
+                              {article.category}
+                            </div>
+                            <span className="text-xs bg-[#e8f0e0] text-[#5a7a45] px-2 py-1 rounded whitespace-nowrap ml-2">
+                              {getContentLength(article.content)}字
+                            </span>
                           </div>
                           <h3 className="font-semibold text-foreground line-clamp-2">
                             {article.title}
@@ -182,22 +184,28 @@ export default function Learning() {
                 分类浏览
               </h2>
               <div className="flex flex-wrap gap-2">
-                <Button
+                <button
                   onClick={() => setSelectedCategory(null)}
-                  variant={selectedCategory === null ? "default" : "outline"}
-                  className={selectedCategory === null ? "bg-[#7a9a65] hover:bg-[#6b8856]" : ""}
+                  className={`px-4 py-2 rounded text-sm font-medium transition-colors ${
+                    selectedCategory === null
+                      ? "bg-[#7a9a65] text-white hover:bg-[#6b8856]"
+                      : "border border-border hover:bg-accent"
+                  }`}
                 >
                   全部
-                </Button>
+                </button>
                 {CATEGORIES.map((category) => (
-                  <Button
+                  <button
                     key={category}
                     onClick={() => setSelectedCategory(category)}
-                    variant={selectedCategory === category ? "default" : "outline"}
-                    className={selectedCategory === category ? "bg-[#7a9a65] hover:bg-[#6b8856]" : ""}
+                    className={`px-4 py-2 rounded text-sm font-medium transition-colors ${
+                      selectedCategory === category
+                        ? "bg-[#7a9a65] text-white hover:bg-[#6b8856]"
+                        : "border border-border hover:bg-accent"
+                    }`}
                   >
                     {category}
-                  </Button>
+                  </button>
                 ))}
               </div>
             </section>
@@ -222,8 +230,13 @@ export default function Learning() {
                       >
                         <div className="flex items-start gap-3">
                           <div className="flex-1">
-                            <div className="inline-block bg-[#7a9a65] text-white text-xs px-2 py-1 rounded mb-2">
-                              {article.category}
+                            <div className="flex items-center justify-between mb-2">
+                              <div className="inline-block bg-[#7a9a65] text-white text-xs px-2 py-1 rounded">
+                                {article.category}
+                              </div>
+                              <span className="text-xs bg-[#e8f0e0] text-[#5a7a45] px-2 py-1 rounded whitespace-nowrap ml-2">
+                                {getContentLength(article.content)}字
+                              </span>
                             </div>
                             <h3 className="font-semibold text-foreground line-clamp-2">
                               {article.title}
@@ -264,8 +277,13 @@ export default function Learning() {
                       >
                         <div className="flex items-start gap-3">
                           <div className="flex-1">
-                            <div className="inline-block bg-[#7a9a65] text-white text-xs px-2 py-1 rounded mb-2">
-                              {article.category}
+                            <div className="flex items-center justify-between mb-2">
+                              <div className="inline-block bg-[#7a9a65] text-white text-xs px-2 py-1 rounded">
+                                {article.category}
+                              </div>
+                              <span className="text-xs bg-[#e8f0e0] text-[#5a7a45] px-2 py-1 rounded whitespace-nowrap ml-2">
+                                {getContentLength(article.content)}字
+                              </span>
                             </div>
                             <h3 className="font-semibold text-foreground line-clamp-2">
                               {article.title}
