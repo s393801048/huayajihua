@@ -6,6 +6,7 @@ import HeroSection from "@/components/HeroSection";
 import { AIAssistantCard } from "@/components/AIAssistantCard";
 import { Card } from "@/components/ui/card";
 import articlesData from "@/const/articlesData.json";
+import { DEFAULT_ARTICLE_COVER } from "@/const/articleCoverMap";
 
 const CATEGORIES = [
   "获客引流",
@@ -24,6 +25,7 @@ export default function Learning() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [, setLocation] = useLocation();
+  const [failedImages, setFailedImages] = useState<Set<string>>(new Set());
 
   const handleArticleClick = (slug: string) => {
     setLocation(`/article/${slug}`);
@@ -31,6 +33,18 @@ export default function Learning() {
 
   const handleClearSearch = () => {
     setSearchQuery("");
+  };
+
+  const handleImageError = (slug: string) => {
+    setFailedImages((prev) => new Set([...prev, slug]));
+  };
+
+  // Get cover image with fallback
+  const getCoverImage = (article: any): string => {
+    if (failedImages.has(article.slug)) {
+      return DEFAULT_ARTICLE_COVER;
+    }
+    return article.cover || DEFAULT_ARTICLE_COVER;
   };
 
   // Filter articles based on search and category
@@ -121,14 +135,13 @@ export default function Learning() {
                     className="p-4 cursor-pointer hover:shadow-md transition-shadow"
                   >
                     <div className="flex items-start gap-3">
-                      {article.cover && (
-                        <img
-                          src={article.cover}
-                          alt={article.title}
-                          className="w-16 h-16 object-cover rounded"
-                        />
-                      )}
-                      <div className="flex-1">
+                      <img
+                        src={getCoverImage(article)}
+                        alt={article.title}
+                        onError={() => handleImageError(article.slug)}
+                        className="w-16 h-16 object-cover rounded flex-shrink-0"
+                      />
+                      <div className="flex-1 min-w-0">
                         <div className="inline-block px-2 py-1 bg-[#e8f0e0] text-[#5a7a45] text-xs font-medium rounded mb-2">
                           {article.category}
                         </div>
@@ -151,35 +164,68 @@ export default function Learning() {
           </section>
         )}
 
-        {/* Featured Articles */}
+        {/* Featured Articles - Large Image Layout */}
         {!isSearching && !selectedCategory && (
           <section>
             <h2 className="text-lg font-semibold mb-4 text-foreground">
               精选推荐
             </h2>
-            <div className="space-y-3">
+            <div className="space-y-4">
               {featured.map((article: any) => (
                 <Card
                   key={article.slug}
                   onClick={() => handleArticleClick(article.slug)}
-                  className="p-4 cursor-pointer hover:shadow-md transition-shadow"
+                  className="overflow-hidden cursor-pointer hover:shadow-lg transition-shadow"
                 >
-                  <div className="flex items-start gap-3">
-                    {article.cover && (
+                  {/* Desktop: Left image, right content */}
+                  <div className="hidden sm:flex">
+                    {/* Image Section */}
+                    <div className="w-56 h-40 flex-shrink-0">
                       <img
-                        src={article.cover}
+                        src={getCoverImage(article)}
                         alt={article.title}
-                        className="w-16 h-16 object-cover rounded"
+                        onError={() => handleImageError(article.slug)}
+                        className="w-full h-full object-cover"
                       />
-                    )}
-                    <div className="flex-1">
+                    </div>
+                    {/* Content Section */}
+                    <div className="flex-1 p-4 flex flex-col justify-center">
+                      <div className="inline-block w-fit px-2 py-1 bg-[#e8f0e0] text-[#5a7a45] text-xs font-medium rounded mb-2">
+                        {article.category}
+                      </div>
+                      <h3 className="font-semibold text-base text-foreground line-clamp-2 mb-2">
+                        {article.title}
+                      </h3>
+                      <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
+                        {article.summary}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {article.date} · {article.readingTime} · {getContentLength(article.content)}字
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Mobile: Top image, bottom content */}
+                  <div className="sm:hidden">
+                    <div className="w-full h-48">
+                      <img
+                        src={getCoverImage(article)}
+                        alt={article.title}
+                        onError={() => handleImageError(article.slug)}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <div className="p-4">
                       <div className="inline-block px-2 py-1 bg-[#e8f0e0] text-[#5a7a45] text-xs font-medium rounded mb-2">
                         {article.category}
                       </div>
-                      <h3 className="font-semibold text-sm text-foreground line-clamp-2">
+                      <h3 className="font-semibold text-base text-foreground line-clamp-2 mb-2">
                         {article.title}
                       </h3>
-                      <p className="text-xs text-muted-foreground mt-2">
+                      <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
+                        {article.summary}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
                         {article.date} · {article.readingTime} · {getContentLength(article.content)}字
                       </p>
                     </div>
@@ -227,14 +273,13 @@ export default function Learning() {
                         className="p-4 cursor-pointer hover:shadow-md transition-shadow"
                       >
                         <div className="flex items-start gap-3">
-                          {article.cover && (
-                            <img
-                              src={article.cover}
-                              alt={article.title}
-                              className="w-16 h-16 object-cover rounded"
-                            />
-                          )}
-                          <div className="flex-1">
+                          <img
+                            src={getCoverImage(article)}
+                            alt={article.title}
+                            onError={() => handleImageError(article.slug)}
+                            className="w-16 h-16 object-cover rounded flex-shrink-0"
+                          />
+                          <div className="flex-1 min-w-0">
                             <div className="inline-block px-2 py-1 bg-[#e8f0e0] text-[#5a7a45] text-xs font-medium rounded mb-2">
                               {article.category}
                             </div>
@@ -273,14 +318,13 @@ export default function Learning() {
                   className="p-4 cursor-pointer hover:shadow-md transition-shadow"
                 >
                   <div className="flex items-start gap-3">
-                    {article.cover && (
-                      <img
-                        src={article.cover}
-                        alt={article.title}
-                        className="w-16 h-16 object-cover rounded"
-                      />
-                    )}
-                    <div className="flex-1">
+                    <img
+                      src={getCoverImage(article)}
+                      alt={article.title}
+                      onError={() => handleImageError(article.slug)}
+                      className="w-16 h-16 object-cover rounded flex-shrink-0"
+                    />
+                    <div className="flex-1 min-w-0">
                       <div className="inline-block px-2 py-1 bg-[#e8f0e0] text-[#5a7a45] text-xs font-medium rounded mb-2">
                         {article.category}
                       </div>
