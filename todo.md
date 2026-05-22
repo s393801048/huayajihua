@@ -358,3 +358,36 @@ All core features have been implemented, tested, and optimized. The application 
 - [x] Ensure consistent styling with green theme
 - [x] Test responsive design on mobile and desktop
 - [x] Verify navigation to AI Assistant page works correctly
+
+
+## Phase 30: 成为主理人（Stewards/主理人招募）功能
+
+### 数据库和后端
+- [ ] 创建 stewards 表（项目信息）
+- [ ] 创建 steward_applications 表（申请信息）
+- [ ] 创建后端路由：获取项目列表、按类型筛选、获取项目详情
+- [ ] 创建后端路由：提交主理人申请
+
+### 前端页面
+- [ ] 创建主理人列表页面（StewardsPage.tsx）
+- [ ] 实现分类筛选功能（12个分类）
+- [ ] 创建项目卡片组件
+- [ ] 创建项目详情页面（StewardDetailPage.tsx）
+- [ ] 创建申请表单页面（StewardApplicationPage.tsx）
+- [ ] 创建提交成功页面
+
+### 导航和入口
+- [ ] 在导航栏添加"成为主理人"链接
+- [ ] 在首页添加"成为主理人"入口（可选）
+- [ ] 在学习页面添加"成为主理人"入口卡片
+
+### 设计和样式
+- [ ] 确保视觉风格与现有网站一致
+- [ ] 优化移动端响应式设计
+- [ ] 添加悬浮按钮样式
+
+### 测试
+- [ ] 测试列表页面筛选功能
+- [ ] 测试详情页面导航
+- [ ] 测试表单提交流程
+- [ ] 测试移动端显示效果

@@ -1,18 +1,18 @@
 import { useLocation } from "wouter";
-import { Book, Calendar, Users, User, Sparkles } from "lucide-react";
+import { Book, Calendar, Users, User, Briefcase, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
 
 const TABS = [
   { id: "learning", label: "学习", icon: Book, path: "/learning" },
   { id: "activities", label: "活动", icon: Calendar, path: "/activities" },
-  { id: "ai", label: "AI助手", icon: Sparkles, path: "/ai-assistant" },
+  { id: "stewards", label: "主理人", icon: Briefcase, path: "/stewards" },
   { id: "coCreators", label: "共创者", icon: Users, path: "/co-creators" },
   { id: "personal", label: "我的", icon: User, path: "/personal" },
 ];
 
 // Ensure co-creator detail pages don't show bottom nav
-const HIDE_NAV_ROUTES = ["/co-creator/", "/article/", "/activity/"];
+const HIDE_NAV_ROUTES = ["/co-creator/", "/stewards/", "/article/", "/activity/"];
 
 export default function BottomNavigation() {
   const [location, setLocation] = useLocation();
@@ -20,7 +20,7 @@ export default function BottomNavigation() {
   const getCurrentTab = () => {
     if (location === "/" || location === "/learning") return "learning";
     if (location.startsWith("/activities")) return "activities";
-    if (location.startsWith("/ai-assistant")) return "ai";
+    if (location.startsWith("/stewards")) return "stewards";
     if (location.startsWith("/co-creators")) return "coCreators";
     if (location.startsWith("/personal") || location.startsWith("/me")) return "personal";
     return "learning";

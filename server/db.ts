@@ -11,6 +11,9 @@ import {
   activityRegistrations,
   coCreatorApplications,
   communityStats,
+  stewards,
+  stewardApplications,
+  InsertStewardApplication,
 } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
@@ -653,5 +656,63 @@ export async function deleteCoCreator(id: number) {
   } catch (error) {
     console.error("Error deleting co-creator:", error);
     return false;
+  }
+}
+
+
+// Stewards helpers
+export async function getStewards(type?: string) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  try {
+    if (type) {
+      return await db.select().from(stewards).where(eq(stewards.type, type));
+    }
+    return await db.select().from(stewards);
+  } catch (error) {
+    console.error("[Database] Error fetching stewards:", error);
+    return [];
+  }
+}
+
+export async function getStewardById(id: number) {
+  const db = await getDb();
+  if (!db) return null;
+  
+  try {
+    const result = await db.select().from(stewards).where(eq(stewards.id, id));
+    return result[0] || null;
+  } catch (error) {
+    console.error("[Database] Error fetching steward:", error);
+    return null;
+  }
+}
+
+export async function getStewardBySlug(slug: string) {
+  const db = await getDb();
+  if (!db) return null;
+  
+  try {
+    const result = await db.select().from(stewards).where(eq(stewards.slug, slug));
+    return result[0] || null;
+  } catch (error) {
+    console.error("[Database] Error fetching steward by slug:", error);
+    return null;
+  }
+}
+
+export async function submitStewardApplication(application: InsertStewardApplication) {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+  
+  try {
+    const result = await db.insert(stewardApplications).values(application);
+    return result;
+  } catch (error) {
+    console.error("[Database] Error submitting steward application:", error);
+    throw error;
   }
 }

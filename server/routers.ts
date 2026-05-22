@@ -1,5 +1,6 @@
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
+import { stewardsRouter } from "./routers/stewards";
 import { publicProcedure, router, protectedProcedure } from "./_core/trpc";
 import { z } from "zod";
 import * as db from "./db";
@@ -292,6 +293,9 @@ export const appRouter = router({
       db.getCommunityStats()
     ),
   }),
+  // Stewards (主理人)
+  stewards: stewardsRouter,
+
   // Admin Management
   admin: router({
     insertArticle: protectedProcedure

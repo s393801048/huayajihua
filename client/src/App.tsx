@@ -21,12 +21,15 @@ import CoCreatorApply from "./pages/CoCreatorApply";
 import MyRegistrations from "./pages/MyRegistrations";
 import AIAssistantPage from "./pages/AIAssistantPage";
 import SplashScreen from "./pages/SplashScreen";
+import StewardsPage from "./pages/StewardsPage";
+import StewardDetailPage from "./pages/StewardDetailPage";
 import { useEffect, useState } from "react";
 
 const isDetailPage = (path: string) =>
   path.startsWith("/article/") ||
   path.startsWith("/activity/") ||
   path.startsWith("/co-creator/") ||
+  path.startsWith("/stewards/") ||
   path.startsWith("/bookmarks") ||
   path.startsWith("/history") ||
   path.startsWith("/about") ||
@@ -50,12 +53,14 @@ function Router() {
           <Route path={"/learning"} component={Learning} />
           <Route path={"/activities"} component={Activities} />
           <Route path={"/co-creators"} component={CoCreators} />
+          <Route path={"/stewards"} component={StewardsPage} />
           <Route path={"/me"} component={PersonalCenter} />
           <Route path={"/personal"} component={PersonalCenter} />
           <Route path={"/ai-assistant"} component={AIAssistantPage} />
           <Route path={"/article/:slug"} component={ArticleDetail} />
           <Route path={"/activity/:slug"} component={ActivityDetail} />
           <Route path={"/co-creator/:slug"} component={CoCreatorDetail} />
+          <Route path={"/stewards/:slug"} component={StewardDetailPage} />
           <Route path={"/bookmarks"} component={Bookmarks} />
           <Route path={"/history"} component={History} />
           <Route path={"/about"} component={About} />

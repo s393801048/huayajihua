@@ -212,3 +212,104 @@ export const communityStats = mysqlTable("community_stats", {
 
 export type CommunityStats = typeof communityStats.$inferSelect;
 export type InsertCommunityStats = typeof communityStats.$inferInsert;
+
+
+/**
+ * Stewards/主理人 recruitment projects
+ */
+export const stewards = mysqlTable("stewards", {
+  id: int("id").autoincrement().primaryKey(),
+  projectName: varchar("projectName", { length: 255 }).notNull(),
+  slug: varchar("slug", { length: 255 }).notNull().unique(),
+  type: mysqlEnum("type", [
+    "民宿主理人",
+    "农场主理人",
+    "乡村品牌",
+    "文创空间",
+    "咖啡餐饮",
+    "露营营地",
+    "研学基地",
+    "非遗手作",
+    "社区空间",
+    "乡村书店",
+    "康养疗愈",
+    "数字内容运营",
+  ]).notNull(),
+  location: varchar("location", { length: 255 }).notNull(),
+  coverImage: text("coverImage"),
+  tagline: varchar("tagline", { length: 500 }).notNull(),
+  recruitmentRole: varchar("recruitmentRole", { length: 255 }).notNull(),
+  targetAudience: longtext("targetAudience"),
+  cooperationMode: varchar("cooperationMode", { length: 500 }).notNull(),
+  minResidencePeriod: varchar("minResidencePeriod", { length: 100 }).notNull(),
+  providesAccommodation: boolean("providesAccommodation").default(false),
+  requiresCapitalInvestment: boolean("requiresCapitalInvestment").default(false),
+  statusTags: text("statusTags"),
+  projectBackground: longtext("projectBackground"),
+  resourcesDescription: longtext("resourcesDescription"),
+  stewardResponsibilities: longtext("stewardResponsibilities"),
+  stewardBenefits: longtext("stewardBenefits"),
+  incomeAndRevenueSharingDetails: longtext("incomeAndRevenueSharingDetails"),
+  accommodationAndMealDetails: varchar("accommodationAndMealDetails", { length: 500 }),
+  arrivalTime: varchar("arrivalTime", { length: 100 }),
+  operatingHours: varchar("operatingHours", { length: 255 }),
+  surroundingEnvironment: longtext("surroundingEnvironment"),
+  projectImages: text("projectImages"),
+  riskWarning: longtext("riskWarning"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Steward = typeof stewards.$inferSelect;
+export type InsertSteward = typeof stewards.$inferInsert;
+
+/**
+ * Steward/主理人 applications
+ */
+export const stewardApplications = mysqlTable("steward_applications", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId"),
+  stewardId: int("stewardId").notNull(),
+  name: varchar("name", { length: 255 }).notNull(),
+  phone: varchar("phone", { length: 20 }).notNull(),
+  wechat: varchar("wechat", { length: 100 }).notNull(),
+  currentCity: varchar("currentCity", { length: 255 }).notNull(),
+  ageGroup: mysqlEnum("ageGroup", ["18-24", "25-30", "31-40", "40+"]).notNull(),
+  desiredProjectType: varchar("desiredProjectType", { length: 255 }).notNull(),
+  specificProjectName: varchar("specificProjectName", { length: 255 }),
+  personalIntroduction: longtext("personalIntroduction"),
+  pastExperience: longtext("pastExperience"),
+  skills: text("skills"),
+  applicationReason: longtext("applicationReason"),
+  understandingOfRuralEntrepreneurship: longtext("understandingOfRuralEntrepreneurship"),
+  availableArrivalTime: varchar("availableArrivalTime", { length: 255 }),
+  residencePeriod: mysqlEnum("residencePeriod", [
+    "1个月以内",
+    "1-3个月",
+    "3-6个月",
+    "6个月以上",
+    "可长期",
+  ]).notNull(),
+  acceptVillageLife: mysqlEnum("acceptVillageLife", ["是", "否", "需要进一步了解"]).notNull(),
+  acceptSubsidyAndRevenueSharingModel: mysqlEnum("acceptSubsidyAndRevenueSharingModel", [
+    "是",
+    "否",
+    "视项目而定",
+  ]).notNull(),
+  capitalInvestmentWillingness: mysqlEnum("capitalInvestmentWillingness", [
+    "无投入",
+    "可少量投入",
+    "可作为合伙人投入",
+    "需要进一步沟通",
+  ]).notNull(),
+  needsAccommodation: mysqlEnum("needsAccommodation", ["需要", "不需要", "视项目而定"]).notNull(),
+  portfolioLinks: longtext("portfolioLinks"),
+  additionalNotes: longtext("additionalNotes"),
+  status: mysqlEnum("status", ["pending", "approved", "rejected"]).default("pending").notNull(),
+  rejectionReason: text("rejectionReason"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type StewardApplication = typeof stewardApplications.$inferSelect;
+export type InsertStewardApplication = typeof stewardApplications.$inferInsert;
