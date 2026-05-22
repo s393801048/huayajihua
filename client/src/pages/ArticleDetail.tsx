@@ -3,12 +3,12 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { getLoginUrl } from "@/const";
-import { trpc } from "@/lib/trpc";
 import { Loader2, ArrowLeft, Bookmark, Share2 } from "lucide-react";
 import { useLocation } from "wouter";
 import { Streamdown } from "streamdown";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
+import articlesData from "@/const/articlesData.json";
 
 export default function ArticleDetail() {
   const [, params] = useRoute("/article/:slug");
@@ -16,64 +16,24 @@ export default function ArticleDetail() {
   const { user } = useAuth();
   const [isBookmarked, setIsBookmarked] = useState(false);
 
-  const { data: article, isLoading } = trpc.learning.getArticleBySlug.useQuery(
-    { slug: params?.slug || "" },
-    { enabled: !!params?.slug }
-  );
+  // Get article from local data
+  const article = articlesData.find((a: any) => a.slug === params?.slug);
+  const isLoading = false;
 
-  const { data: relatedArticles } =
-    trpc.learning.getFeaturedArticles.useQuery();
-
-  const bookmarkMutation = trpc.bookmarks.addBookmark.useMutation({
-    onSuccess: () => {
-      setIsBookmarked(true);
-      toast.success("已收藏");
-    },
-  });
-
-  const removeBookmarkMutation = trpc.bookmarks.removeBookmark.useMutation({
-    onSuccess: () => {
-      setIsBookmarked(false);
-      toast.success("已取消收藏");
-    },
-  });
-
-  const checkBookmarkStatus = trpc.bookmarks.isBookmarked.useQuery(
-    { contentType: "article", contentId: article?.id || 0 },
-    { enabled: !!user && !!article }
-  );
-
-  useEffect(() => {
-    if (checkBookmarkStatus.data !== undefined) {
-      setIsBookmarked(checkBookmarkStatus.data);
-    }
-  }, [checkBookmarkStatus.data]);
+  // Get related articles (first 3 excluding current)
+  const relatedArticles = articlesData
+    .filter((a: any) => a.slug !== params?.slug)
+    .slice(0, 3);
 
   const handleBookmark = () => {
-    if (!user) {
-      window.location.href = getLoginUrl();
-      return;
-    }
-    if (!article) return;
-
-    if (isBookmarked) {
-      removeBookmarkMutation.mutate({
-        contentType: "article",
-        contentId: article.id,
-      });
-    } else {
-      bookmarkMutation.mutate({
-        contentType: "article",
-        contentId: article.id,
-      });
-    }
+    toast.info("收藏功能开发中");
   };
 
   const handleShare = () => {
     if (navigator.share && article) {
       navigator.share({
         title: article.title,
-        text: article.excerpt || article.title,
+        text: article.summary || article.title,
         url: window.location.href,
       });
     }
@@ -114,9 +74,9 @@ export default function ArticleDetail() {
         </div>
 
         <div className="px-4 py-6 space-y-4">
-          {article.coverImage && (
+          {article.cover && (
             <img
-              src={article.coverImage}
+              src={article.cover}
               alt={article.title}
               className="w-full h-48 object-cover rounded-lg"
             />
@@ -133,14 +93,18 @@ export default function ArticleDetail() {
               {article.title}
             </h1>
             <p className="text-sm text-muted-foreground mt-2">
-              {article.author} · {new Date(article.publishedAt || article.createdAt).toLocaleDateString()}
+              {article.author} · {article.date}
             </p>
           </div>
 
           <div
             className="prose prose-sm max-w-none text-foreground"
           >
-            <Streamdown>{article.content}</Streamdown>
+            {article.content ? (
+              <Streamdown>{article.content}</Streamdown>
+            ) : (
+              <p className="text-muted-foreground">文章内容加载中...</p>
+            )}
           </div>
 
           {/* Actions */}
@@ -149,7 +113,6 @@ export default function ArticleDetail() {
               onClick={handleBookmark}
               variant="outline"
               className="flex-1 gap-2"
-              disabled={bookmarkMutation.isPending || removeBookmarkMutation.isPending}
             >
               <Bookmark size={16} fill={isBookmarked ? "currentColor" : "none"} />
               {isBookmarked ? "已收藏" : "收藏"}
@@ -171,9 +134,9 @@ export default function ArticleDetail() {
                 相关推荐
               </h2>
               <div className="space-y-3">
-                {relatedArticles.slice(0, 3).map((related: any) => (
+                {relatedArticles.map((related: any) => (
                   <Card
-                    key={related.id}
+                    key={related.slug}
                     onClick={() => setLocation(`/article/${related.slug}`)}
                     className="p-4 cursor-pointer hover:shadow-md transition-shadow"
                   >
@@ -186,7 +149,7 @@ export default function ArticleDetail() {
                           {related.title}
                         </h3>
                         <p className="text-xs text-muted-foreground mt-2">
-                          {related.author} · {related.viewCount} 次阅读
+                          {related.date}
                         </p>
                       </div>
                     </div>
