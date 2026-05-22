@@ -26,17 +26,19 @@ export default function ActivitiesPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header Section */}
-      <div className="relative bg-cover bg-center py-16 px-4" style={{
+      <div className="relative bg-cover bg-center py-20 px-4" style={{
         backgroundImage: 'url("https://images.unsplash.com/photo-1552664730-d307ca884978?w=1200&h=400&fit=crop")',
         backgroundAttachment: 'fixed'
       }}>
-        <div className="absolute inset-0 bg-black/40"></div>
-        <div className="relative max-w-6xl mx-auto text-white text-center">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">参加活动</h1>
-          <p className="text-lg md:text-xl mb-4 leading-relaxed max-w-2xl mx-auto">
+        <div className="absolute inset-0 bg-black/35"></div>
+        <div className="relative max-w-6xl mx-auto text-white text-center flex flex-col items-center justify-center">
+          <h1 className="text-4xl md:text-5xl font-bold mb-6 leading-tight">
+            参加活动
+          </h1>
+          <p className="text-lg md:text-2xl mb-6 leading-relaxed max-w-2xl mx-auto font-light">
             花芽计划的活动，不是把大家聚在一起听道理，而是围绕真实项目一起拆问题、找方法、做连接。
           </p>
-          <p className="text-sm md:text-base leading-relaxed max-w-3xl mx-auto">
+          <p className="text-base md:text-lg leading-relaxed max-w-3xl mx-auto opacity-90 font-light">
             我们更关心一场活动结束后，是否留下了可复用的经验、可继续推进的项目，以及愿意继续互相帮助的人。
           </p>
         </div>
@@ -45,8 +47,8 @@ export default function ActivitiesPage() {
       {/* Main Content */}
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Category Filter */}
-        <div className="mb-8">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">活动类型</h2>
+        <div className="mb-8 bg-[#7a9a65] rounded-lg p-6">
+          <h2 className="text-lg font-semibold text-white mb-4">活动类型</h2>
           <div className="flex flex-wrap gap-2">
             {activityTypes.map((type) => (
               <Button
@@ -55,8 +57,8 @@ export default function ActivitiesPage() {
                 variant={selectedType === type ? "default" : "outline"}
                 className={`${
                   selectedType === type
-                    ? "bg-green-600 hover:bg-green-700 text-white"
-                    : "border-gray-300 text-gray-700 hover:bg-gray-50"
+                    ? "bg-white text-[#7a9a65] hover:bg-gray-100 font-semibold"
+                    : "border-white/30 text-white hover:bg-white/10"
                 }`}
               >
                 {type}
