@@ -1,4 +1,4 @@
-import { useParams, Link } from "wouter";
+import { useParams, Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { stewardsMockData } from "@/const/stewardsMockData";
@@ -242,9 +242,11 @@ export default function StewardDetailPage() {
 
       {/* Floating Action Button */}
       <div className="fixed bottom-6 right-6 md:bottom-8 md:right-8">
-        <Button className="bg-green-600 hover:bg-green-700 text-white rounded-full h-14 px-6 shadow-lg">
-          申请成为主理人
-        </Button>
+        <Link href={`/steward-apply/${steward.slug}`}>
+          <Button className="bg-green-600 hover:bg-green-700 text-white rounded-full h-14 px-6 shadow-lg">
+            申请成为主理人
+          </Button>
+        </Link>
       </div>
     </div>
   );

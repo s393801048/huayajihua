@@ -2,7 +2,7 @@ import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { StewardCard } from "@/components/StewardCard";
 import { stewardsMockData, stewardTypes } from "@/const/stewardsMockData";
-import { Sparkles } from "lucide-react";
+
 
 export default function StewardsPage() {
   const [selectedType, setSelectedType] = useState("全部");
@@ -16,20 +16,20 @@ export default function StewardsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header Section */}
-      <div className="bg-gradient-to-br from-green-600 to-green-700 text-white py-8 px-4">
-        <div className="max-w-6xl mx-auto">
-          <h1 className="text-3xl md:text-4xl font-bold mb-2">成为主理人</h1>
-          <p className="text-green-100 text-lg mb-4">
+      {/* Header Section with Background Image */}
+      <div className="relative bg-cover bg-center py-16 px-4" style={{
+        backgroundImage: 'url("https://images.unsplash.com/photo-1511632765486-a01980e01a18?w=1200&h=400&fit=crop")',
+        backgroundAttachment: 'fixed'
+      }}>
+        <div className="absolute inset-0 bg-black/40"></div>
+        <div className="relative max-w-6xl mx-auto text-white text-center">
+          <h1 className="text-4xl md:text-5xl font-bold mb-4">成为主理人</h1>
+          <p className="text-lg md:text-xl mb-4 leading-relaxed max-w-2xl mx-auto">
             用更轻的方式，进入真实的乡村创业现场
           </p>
-          <p className="text-green-50 text-sm leading-relaxed mb-6">
+          <p className="text-sm md:text-base leading-relaxed max-w-3xl mx-auto">
             这里汇集了一批正在招募主理人的乡村项目。它们可能是一家已经建好的民宿、一片正在运营的农场、一个文创小店、一个乡村品牌、一处营地或研学空间。你不需要一开始投入大量资金，而是可以先以主理人、联合运营者、驻地运营者、项目合伙人的方式参与进去，在真实经营中学习、验证和成长。
           </p>
-          <Button className="bg-white text-green-600 hover:bg-gray-100 font-semibold">
-            <Sparkles className="w-4 h-4 mr-2" />
-            申请成为主理人
-          </Button>
         </div>
       </div>
 
