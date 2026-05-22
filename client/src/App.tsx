@@ -25,11 +25,18 @@ import StewardsPage from "./pages/StewardsPage";
 import StewardDetailPage from "./pages/StewardDetailPage";
 import StewardApplicationPage from "./pages/StewardApplicationPage";
 import StewardApplicationSuccessPage from "./pages/StewardApplicationSuccessPage";
+import ActivitiesPage from "./pages/ActivitiesPage";
+import ActivityDetailPage from "./pages/ActivityDetailPage";
+import ActivityRegistrationPage from "./pages/ActivityRegistrationPage";
+import ActivityRegistrationSuccessPage from "./pages/ActivityRegistrationSuccessPage";
+import ActivityInitiatePage from "./pages/ActivityInitiatePage";
+import ActivityInitiateSuccessPage from "./pages/ActivityInitiateSuccessPage";
 import { useEffect, useState } from "react";
 
 const isDetailPage = (path: string) =>
   path.startsWith("/article/") ||
   path.startsWith("/activity/") ||
+  path.startsWith("/activities/") ||
   path.startsWith("/co-creator/") ||
   path.startsWith("/stewards/") ||
   path.startsWith("/steward-apply/") ||
@@ -55,13 +62,18 @@ function Router() {
         <Switch>
           <Route path={"/"} component={Learning} />
           <Route path={"/learning"} component={Learning} />
-          <Route path={"/activities"} component={Activities} />
+          <Route path={"/activities"} component={ActivitiesPage} />
           <Route path={"/co-creators"} component={CoCreators} />
           <Route path={"/stewards"} component={StewardsPage} />
           <Route path={"/me"} component={PersonalCenter} />
           <Route path={"/personal"} component={PersonalCenter} />
           <Route path={"/ai-assistant"} component={AIAssistantPage} />
           <Route path={"/article/:slug"} component={ArticleDetail} />
+          <Route path={"/activities/:id"} component={ActivityDetailPage} />
+          <Route path={"/activities/:id/register"} component={ActivityRegistrationPage} />
+          <Route path={"/activities/:id/registration-success"} component={ActivityRegistrationSuccessPage} />
+          <Route path={"/activities/initiate"} component={ActivityInitiatePage} />
+          <Route path={"/activities/initiate-success"} component={ActivityInitiateSuccessPage} />
           <Route path={"/activity/:slug"} component={ActivityDetail} />
           <Route path={"/co-creator/:slug"} component={CoCreatorDetail} />
           <Route path={"/stewards/:slug"} component={StewardDetailPage} />
