@@ -10,6 +10,53 @@ import { useState } from "react";
 import { toast } from "sonner";
 import articlesData from "@/const/articlesData.json";
 
+// Normalize title for comparison: remove markdown, numbers, spaces, punctuation
+function normalizeTitle(title: string): string {
+  return title
+    .replace(/^#+\s*/g, "") // Remove markdown headers
+    .replace(/^\d+\.\s*/g, "") // Remove numbering like "1. "
+    .replace(/\s+/g, "") // Remove all spaces
+    .replace(/[-–—]/g, "") // Remove dashes
+    .replace(/[，。；：、！？]/g, "") // Remove Chinese punctuation
+    .replace(/[,.;:!?]/g, "") // Remove English punctuation
+    .replace(/…/g, "") // Remove ellipsis
+    .toLowerCase()
+    .trim();
+}
+
+// Check if a line is a duplicate title
+function isDuplicateTitle(line: string, articleTitle: string): boolean {
+  if (!line || !articleTitle) return false;
+  
+  const normalizedLine = normalizeTitle(line);
+  const normalizedTitle = normalizeTitle(articleTitle);
+  
+  // Skip if either is too short
+  if (normalizedLine.length < 3 || normalizedTitle.length < 3) return false;
+  
+  // Exact match after normalization
+  if (normalizedLine === normalizedTitle) return true;
+  
+  // Line contains the title
+  if (normalizedLine.includes(normalizedTitle) && normalizedTitle.length > 10) return true;
+  
+  // Title is contained in line and line is not too much longer
+  if (normalizedTitle.includes(normalizedLine) && normalizedLine.length > 10) return true;
+  
+  // Check similarity: if line is very similar to title (>70% match)
+  if (normalizedLine.length > 5 && normalizedTitle.length > 5) {
+    const shorter = normalizedLine.length < normalizedTitle.length ? normalizedLine : normalizedTitle;
+    const longer = normalizedLine.length >= normalizedTitle.length ? normalizedLine : normalizedTitle;
+    
+    if (longer.includes(shorter)) {
+      const similarity = shorter.length / longer.length;
+      if (similarity > 0.7) return true;
+    }
+  }
+  
+  return false;
+}
+
 // Clean article content by removing duplicate titles and anchors
 function cleanArticleContent(content: string, articleTitle: string): string {
   if (!content) return "";
@@ -19,22 +66,31 @@ function cleanArticleContent(content: string, articleTitle: string): string {
   // Remove HTML anchors like <a id="article-3"></a>
   cleaned = cleaned.replace(/<a\s+id="article-\d+">\s*<\/a>/g, "");
 
-  // Remove numbered section titles at the start like ## 3. Title
-  cleaned = cleaned.replace(/^#+\s*\d+\.\s+[^\n]+\n*/m, "");
-
-  // Remove heading that matches or is very similar to article title
-  // This handles both # and ## formats
-  const titlePattern = articleTitle
-    .replace(/[.*+?^${}()|[\]\\]/g, "\\$&") // Escape special regex chars
-    .substring(0, 30); // Use first 30 chars to match similar titles
+  // Split into lines for processing
+  const lines = cleaned.split("\n");
+  let lineIndex = 0;
   
-  cleaned = cleaned.replace(
-    new RegExp(`^#+\\s*${titlePattern}[^\n]*\\n*`, "m"),
-    ""
-  );
-
-  // Remove multiple consecutive heading lines at the start
-  cleaned = cleaned.replace(/^(#+\s+[^\n]+\n){2,}/m, "");
+  // Remove duplicate titles from the start (check first 8 lines)
+  while (lineIndex < Math.min(lines.length, 8)) {
+    const line = lines[lineIndex].trim();
+    
+    // Skip empty lines at the start
+    if (!line) {
+      lineIndex++;
+      continue;
+    }
+    
+    // Check if this line is a duplicate title
+    if (isDuplicateTitle(line, articleTitle)) {
+      lines.splice(lineIndex, 1);
+      // Don't increment lineIndex, check the next line which is now at current index
+    } else {
+      // Found first non-title line, stop processing
+      break;
+    }
+  }
+  
+  cleaned = lines.join("\n");
 
   // Clean up excessive blank lines at the start
   cleaned = cleaned.replace(/^\n+/, "");
