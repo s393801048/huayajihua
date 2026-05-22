@@ -31,7 +31,6 @@ import ActivityRegistrationPage from "./pages/ActivityRegistrationPage";
 import ActivityRegistrationSuccessPage from "./pages/ActivityRegistrationSuccessPage";
 import ActivityInitiatePage from "./pages/ActivityInitiatePage";
 import ActivityInitiateSuccessPage from "./pages/ActivityInitiateSuccessPage";
-import ArticleDetailPage from "./pages/ArticleDetailPage";
 import { useEffect, useState } from "react";
 
 const isDetailPage = (path: string) =>
@@ -69,7 +68,7 @@ function Router() {
           <Route path={"/me"} component={PersonalCenter} />
           <Route path={"/personal"} component={PersonalCenter} />
           <Route path={"/ai-assistant"} component={AIAssistantPage} />
-          <Route path={"/article/:slug"} component={ArticleDetailPage} />
+          <Route path={"/article/:slug"} component={ArticleDetail} />
           <Route path={"/activities/:id"} component={ActivityDetailPage} />
           <Route path={"/activities/:id/register"} component={ActivityRegistrationPage} />
           <Route path={"/activities/:id/registration-success"} component={ActivityRegistrationSuccessPage} />
