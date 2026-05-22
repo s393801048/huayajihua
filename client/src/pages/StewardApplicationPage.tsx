@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useParams, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,14 +12,31 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
-import { ChevronLeft, Loader2 } from "lucide-react";
+import { stewardsMockData } from "@/const/stewardsMockData";
+import { ChevronLeft, Loader2, AlertCircle } from "lucide-react";
 
 export default function StewardApplicationPage() {
   const { slug } = useParams<{ slug: string }>();
   const [, setLocation] = useLocation();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [currentProject, setCurrentProject] = useState<any>(null);
+  const [projectNotFound, setProjectNotFound] = useState(false);
+
+  // Find project from mock data
+  useEffect(() => {
+    if (slug) {
+      const project = stewardsMockData.find((p) => p.slug === slug);
+      if (project) {
+        setCurrentProject(project);
+        setProjectNotFound(false);
+      } else {
+        setProjectNotFound(true);
+      }
+    }
+  }, [slug]);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -27,12 +44,11 @@ export default function StewardApplicationPage() {
     wechat: "",
     currentCity: "",
     ageGroup: "",
-    desiredProjectType: "",
-    specificProjectName: "",
     personalIntroduction: "",
     pastExperience: "",
     skills: [] as string[],
     applicationReason: "",
+    understandingOfProject: "",
     understandingOfRuralEntrepreneurship: "",
     availableArrivalTime: "",
     residencePeriod: "",
@@ -46,7 +62,7 @@ export default function StewardApplicationPage() {
 
   const submitMutation = trpc.stewards.submitApplication.useMutation({
     onSuccess: () => {
-      setLocation("/steward-application-success");
+      setLocation(`/steward-application-success?projectId=${slug}`);
     },
     onError: (error) => {
       toast.error(error.message || "申请提交失败，请重试");
@@ -92,14 +108,16 @@ export default function StewardApplicationPage() {
       return;
     }
 
+    if (!formData.applicationReason || !formData.understandingOfProject) {
+      toast.error("请填写申请理由和对项目的理解");
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
-      // Find steward ID from slug (mock implementation)
-      const stewardId = 1; // In real app, fetch from database
-
       await submitMutation.mutateAsync({
-        stewardId,
+        stewardId: currentProject?.id || 1,
         ...formData,
       });
     } catch (error) {
@@ -110,17 +128,57 @@ export default function StewardApplicationPage() {
   };
 
   const skillOptions = [
-    "运营管理",
-    "内容创作",
-    "设计",
-    "市场营销",
-    "财务管理",
-    "人力资源",
-    "技术开发",
-    "摄影",
-    "文案写作",
+    "内容运营",
+    "短视频",
+    "小红书",
+    "活动策划",
+    "民宿接待",
+    "餐饮咖啡",
+    "农产品销售",
+    "品牌设计",
+    "课程开发",
     "社群运营",
+    "摄影剪辑",
+    "直播带货",
+    "空间运营",
+    "其他",
   ];
+
+  // Show error if project not found
+  if (projectNotFound) {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <div className="max-w-4xl mx-auto px-4 py-8">
+          <div className="bg-white rounded-lg shadow-md p-8 text-center">
+            <AlertCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
+            <h1 className="text-2xl font-bold text-gray-900 mb-2">
+              项目不存在
+            </h1>
+            <p className="text-gray-600 mb-6">
+              请先选择一个你想申请的主理人项目。
+            </p>
+            <Button
+              onClick={() => setLocation("/stewards")}
+              className="bg-green-600 hover:bg-green-700 text-white"
+            >
+              返回主理人项目列表
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!currentProject) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="w-8 h-8 animate-spin text-green-600 mx-auto mb-2" />
+          <p className="text-gray-600">加载中...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -128,11 +186,11 @@ export default function StewardApplicationPage() {
       <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
         <div className="max-w-4xl mx-auto px-4 py-4">
           <button
-            onClick={() => setLocation("/stewards")}
+            onClick={() => setLocation(`/stewards/${slug}`)}
             className="flex items-center text-gray-600 hover:text-gray-900"
           >
             <ChevronLeft className="w-5 h-5 mr-2" />
-            返回列表
+            返回项目详情
           </button>
         </div>
       </div>
@@ -144,10 +202,74 @@ export default function StewardApplicationPage() {
             申请成为主理人
           </h1>
           <p className="text-gray-600 mb-8">
-            请详细填写以下信息，我们会根据您的情况为您匹配合适的项目
+            请填写以下信息，帮助我们更好地了解你
           </p>
 
           <form onSubmit={handleSubmit} className="space-y-8">
+            {/* Section 0: Project Info Card */}
+            <div className="border-t pt-8">
+              <h2 className="text-lg font-bold text-gray-900 mb-4">
+                你正在申请
+              </h2>
+              <p className="text-sm text-gray-600 mb-4">
+                请确认以下项目信息无误，再填写你的个人申请资料。
+              </p>
+              <Card className="border-green-200 bg-green-50">
+                <CardContent className="pt-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <p className="text-xs text-gray-500 uppercase tracking-wide mb-1">
+                        申请项目
+                      </p>
+                      <p className="text-lg font-semibold text-gray-900">
+                        {currentProject.name}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-gray-500 uppercase tracking-wide mb-1">
+                        项目类型
+                      </p>
+                      <p className="text-lg font-semibold text-gray-900">
+                        {currentProject.type}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-gray-500 uppercase tracking-wide mb-1">
+                        项目地点
+                      </p>
+                      <p className="text-lg font-semibold text-gray-900">
+                        {currentProject.location}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-gray-500 uppercase tracking-wide mb-1">
+                        招募角色
+                      </p>
+                      <p className="text-lg font-semibold text-gray-900">
+                        {currentProject.recruitmentRole}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-gray-500 uppercase tracking-wide mb-1">
+                        合作方式
+                      </p>
+                      <p className="text-lg font-semibold text-gray-900">
+                        {currentProject.cooperationMethod}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-gray-500 uppercase tracking-wide mb-1">
+                        最低驻留周期
+                      </p>
+                      <p className="text-lg font-semibold text-gray-900">
+                        {currentProject.minimumResidencePeriod}
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
             {/* Section 1: Basic Info */}
             <div className="border-t pt-8">
               <h2 className="text-xl font-bold text-gray-900 mb-6">
@@ -166,18 +288,18 @@ export default function StewardApplicationPage() {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="phone">电话 *</Label>
+                  <Label htmlFor="phone">手机号 *</Label>
                   <Input
                     id="phone"
                     name="phone"
                     value={formData.phone}
                     onChange={handleInputChange}
-                    placeholder="请输入您的电话号码"
+                    placeholder="请输入您的手机号码"
                     required
                   />
                 </div>
                 <div>
-                  <Label htmlFor="wechat">微信 *</Label>
+                  <Label htmlFor="wechat">微信号 *</Label>
                   <Input
                     id="wechat"
                     name="wechat"
@@ -188,7 +310,7 @@ export default function StewardApplicationPage() {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="currentCity">所在城市 *</Label>
+                  <Label htmlFor="currentCity">当前所在城市 *</Label>
                   <Input
                     id="currentCity"
                     name="currentCity"
@@ -210,51 +332,17 @@ export default function StewardApplicationPage() {
                       <SelectValue placeholder="请选择年龄段" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="18-25">18-25岁</SelectItem>
-                      <SelectItem value="26-35">26-35岁</SelectItem>
-                      <SelectItem value="36-45">36-45岁</SelectItem>
-                      <SelectItem value="46+">46岁以上</SelectItem>
+                      <SelectItem value="18-24">18-24岁</SelectItem>
+                      <SelectItem value="25-30">25-30岁</SelectItem>
+                      <SelectItem value="31-40">31-40岁</SelectItem>
+                      <SelectItem value="40+">40岁以上</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
               </div>
             </div>
 
-            {/* Section 2: Project Preferences */}
-            <div className="border-t pt-8">
-              <h2 className="text-xl font-bold text-gray-900 mb-6">
-                项目偏好
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <Label htmlFor="desiredProjectType">
-                    期望的项目类型 *
-                  </Label>
-                  <Input
-                    id="desiredProjectType"
-                    name="desiredProjectType"
-                    value={formData.desiredProjectType}
-                    onChange={handleInputChange}
-                    placeholder="如：民宿、农场、咖啡馆等"
-                    required
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="specificProjectName">
-                    特别感兴趣的项目名称
-                  </Label>
-                  <Input
-                    id="specificProjectName"
-                    name="specificProjectName"
-                    value={formData.specificProjectName}
-                    onChange={handleInputChange}
-                    placeholder="可选：如果对某个项目特别感兴趣"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Section 3: Personal Background */}
+            {/* Section 2: Personal Background */}
             <div className="border-t pt-8">
               <h2 className="text-xl font-bold text-gray-900 mb-6">
                 个人背景
@@ -262,34 +350,35 @@ export default function StewardApplicationPage() {
               <div className="space-y-6">
                 <div>
                   <Label htmlFor="personalIntroduction">
-                    个人介绍（100-500字）
+                    个人介绍 *
                   </Label>
                   <Textarea
                     id="personalIntroduction"
                     name="personalIntroduction"
                     value={formData.personalIntroduction}
                     onChange={handleInputChange}
-                    placeholder="请简要介绍您自己，包括背景、兴趣和为什么想成为主理人"
+                    placeholder="请简要介绍您自己，包括背景、兴趣和经历"
                     rows={4}
+                    required
                   />
                 </div>
 
                 <div>
                   <Label htmlFor="pastExperience">
-                    过往工作经验（可选）
+                    过往经历
                   </Label>
                   <Textarea
                     id="pastExperience"
                     name="pastExperience"
                     value={formData.pastExperience}
                     onChange={handleInputChange}
-                    placeholder="请描述您的工作经历，特别是与运营、管理、创意相关的经验"
+                    placeholder="可以填写工作经历、创业经历、运营经历、内容创作经历、乡村经历等"
                     rows={4}
                   />
                 </div>
 
                 <div>
-                  <Label>您具备的技能（可多选）</Label>
+                  <Label>你擅长的能力（可多选）</Label>
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mt-3">
                     {skillOptions.map((skill) => (
                       <div key={skill} className="flex items-center">
@@ -313,29 +402,51 @@ export default function StewardApplicationPage() {
               </div>
             </div>
 
-            {/* Section 4: Motivation & Understanding */}
+            {/* Section 3: Project-Specific Questions */}
             <div className="border-t pt-8">
               <h2 className="text-xl font-bold text-gray-900 mb-6">
-                动机与认知
+                关于这个项目
               </h2>
               <div className="space-y-6">
                 <div>
                   <Label htmlFor="applicationReason">
-                    为什么想申请成为主理人？
+                    申请理由 *
                   </Label>
+                  <p className="text-sm text-gray-500 mb-2">
+                    请说说你为什么想申请这个项目。你可以结合项目类型、地点、经营内容、自己的经历和能力来说明。
+                  </p>
                   <Textarea
                     id="applicationReason"
                     name="applicationReason"
                     value={formData.applicationReason}
                     onChange={handleInputChange}
-                    placeholder="请说明您的动机和期望"
+                    placeholder="例如：我对民宿运营很感兴趣，之前在酒店工作过3年，很喜欢与人交流..."
                     rows={4}
+                    required
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="understandingOfProject">
+                    你对这个项目的理解 *
+                  </Label>
+                  <p className="text-sm text-gray-500 mb-2">
+                    你可以说说你看到了这个项目的哪些机会、问题或改进空间。比如内容传播、客户体验、活动策划、产品设计、空间运营、社群经营等方面。
+                  </p>
+                  <Textarea
+                    id="understandingOfProject"
+                    name="understandingOfProject"
+                    value={formData.understandingOfProject}
+                    onChange={handleInputChange}
+                    placeholder="例如：我觉得这个项目可以通过小红书分享民宿日常来吸引年轻游客..."
+                    rows={4}
+                    required
                   />
                 </div>
 
                 <div>
                   <Label htmlFor="understandingOfRuralEntrepreneurship">
-                    您对乡村创业的理解
+                    你对乡村创业的理解
                   </Label>
                   <Textarea
                     id="understandingOfRuralEntrepreneurship"
@@ -349,7 +460,7 @@ export default function StewardApplicationPage() {
               </div>
             </div>
 
-            {/* Section 5: Availability & Conditions */}
+            {/* Section 4: Availability & Conditions */}
             <div className="border-t pt-8">
               <h2 className="text-xl font-bold text-gray-900 mb-6">
                 可用性与条件
@@ -382,18 +493,18 @@ export default function StewardApplicationPage() {
                       <SelectValue placeholder="请选择可驻留周期" />
                     </SelectTrigger>
                     <SelectContent>
+                      <SelectItem value="1个月以内">1个月以内</SelectItem>
                       <SelectItem value="1-3个月">1-3个月</SelectItem>
                       <SelectItem value="3-6个月">3-6个月</SelectItem>
-                      <SelectItem value="6-12个月">6-12个月</SelectItem>
-                      <SelectItem value="12个月以上">12个月以上</SelectItem>
-                      <SelectItem value="远程协作">远程协作</SelectItem>
+                      <SelectItem value="6个月以上">6个月以上</SelectItem>
+                      <SelectItem value="可长期">可长期</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
                 <div>
                   <Label htmlFor="acceptVillageLife">
-                    您能接受乡村生活吗？ *
+                    是否接受驻村生活？ *
                   </Label>
                   <Select
                     value={formData.acceptVillageLife}
@@ -405,17 +516,16 @@ export default function StewardApplicationPage() {
                       <SelectValue placeholder="请选择" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="完全接受">完全接受</SelectItem>
-                      <SelectItem value="基本接受">基本接受</SelectItem>
-                      <SelectItem value="需要适应">需要适应</SelectItem>
-                      <SelectItem value="不太确定">不太确定</SelectItem>
+                      <SelectItem value="是">是</SelectItem>
+                      <SelectItem value="否">否</SelectItem>
+                      <SelectItem value="需要进一步了解">需要进一步了解</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
                 <div>
                   <Label htmlFor="acceptSubsidyAndRevenueSharingModel">
-                    您能接受补贴+分成模式吗？ *
+                    是否接受基础补贴 + 分成模式？ *
                   </Label>
                   <Select
                     value={formData.acceptSubsidyAndRevenueSharingModel}
@@ -427,17 +537,16 @@ export default function StewardApplicationPage() {
                       <SelectValue placeholder="请选择" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="完全接受">完全接受</SelectItem>
-                      <SelectItem value="基本接受">基本接受</SelectItem>
-                      <SelectItem value="需要商议">需要商议</SelectItem>
-                      <SelectItem value="不太确定">不太确定</SelectItem>
+                      <SelectItem value="是">是</SelectItem>
+                      <SelectItem value="否">否</SelectItem>
+                      <SelectItem value="视项目而定">视项目而定</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
                 <div>
                   <Label htmlFor="capitalInvestmentWillingness">
-                    您愿意投入启动资金吗？ *
+                    是否有资金投入意愿？ *
                   </Label>
                   <Select
                     value={formData.capitalInvestmentWillingness}
@@ -449,17 +558,17 @@ export default function StewardApplicationPage() {
                       <SelectValue placeholder="请选择" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="不愿意">不愿意</SelectItem>
-                      <SelectItem value="可投入少量">可投入少量（1-5万）</SelectItem>
-                      <SelectItem value="可投入中等">可投入中等（5-10万）</SelectItem>
-                      <SelectItem value="可投入较多">可投入较多（10万以上）</SelectItem>
+                      <SelectItem value="无投入">无投入</SelectItem>
+                      <SelectItem value="可少量投入">可少量投入</SelectItem>
+                      <SelectItem value="可作为合伙人投入">可作为合伙人投入</SelectItem>
+                      <SelectItem value="需要进一步沟通">需要进一步沟通</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
                 <div>
                   <Label htmlFor="needsAccommodation">
-                    需要协助安排住宿吗？ *
+                    是否需要住宿？ *
                   </Label>
                   <Select
                     value={formData.needsAccommodation}
@@ -473,13 +582,14 @@ export default function StewardApplicationPage() {
                     <SelectContent>
                       <SelectItem value="需要">需要</SelectItem>
                       <SelectItem value="不需要">不需要</SelectItem>
+                      <SelectItem value="视项目而定">视项目而定</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
               </div>
             </div>
 
-            {/* Section 6: Additional Info */}
+            {/* Section 5: Additional Info */}
             <div className="border-t pt-8">
               <h2 className="text-xl font-bold text-gray-900 mb-6">
                 补充信息
@@ -487,20 +597,23 @@ export default function StewardApplicationPage() {
               <div className="space-y-6">
                 <div>
                   <Label htmlFor="portfolioLinks">
-                    作品集或个人链接（可选）
+                    作品或账号链接
                   </Label>
+                  <p className="text-sm text-gray-500 mb-2">
+                    小红书、公众号、视频号、抖音、作品集等
+                  </p>
                   <Input
                     id="portfolioLinks"
                     name="portfolioLinks"
                     value={formData.portfolioLinks}
                     onChange={handleInputChange}
-                    placeholder="如：小红书账号、个人网站、作品链接等"
+                    placeholder="请输入您的作品或账号链接"
                   />
                 </div>
 
                 <div>
                   <Label htmlFor="additionalNotes">
-                    其他想说的话（可选）
+                    其他想补充的话
                   </Label>
                   <Textarea
                     id="additionalNotes"

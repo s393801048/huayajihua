@@ -242,7 +242,7 @@ export default function StewardDetailPage() {
 
       {/* Floating Action Button */}
       <div className="fixed bottom-6 right-6 md:bottom-8 md:right-8">
-        <Link href={`/steward-apply/${steward.slug}`}>
+        <Link href={`/steward-apply/${steward.slug}?projectId=${steward.slug}`}>
           <Button className="bg-green-600 hover:bg-green-700 text-white rounded-full h-14 px-6 shadow-lg">
             申请成为主理人
           </Button>
