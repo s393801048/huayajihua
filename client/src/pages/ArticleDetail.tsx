@@ -10,6 +10,41 @@ import { useState } from "react";
 import { toast } from "sonner";
 import articlesData from "@/const/articlesData.json";
 
+// Clean article content by removing duplicate titles and anchors
+function cleanArticleContent(content: string, articleTitle: string): string {
+  if (!content) return "";
+
+  let cleaned = content;
+
+  // Remove HTML anchors like <a id="article-3"></a>
+  cleaned = cleaned.replace(/<a\s+id="article-\d+">\s*<\/a>/g, "");
+
+  // Remove numbered section titles at the start like ## 3. Title
+  cleaned = cleaned.replace(/^#+\s*\d+\.\s+[^\n]+\n*/m, "");
+
+  // Remove heading that matches or is very similar to article title
+  // This handles both # and ## formats
+  const titlePattern = articleTitle
+    .replace(/[.*+?^${}()|[\]\\]/g, "\\$&") // Escape special regex chars
+    .substring(0, 30); // Use first 30 chars to match similar titles
+  
+  cleaned = cleaned.replace(
+    new RegExp(`^#+\\s*${titlePattern}[^\n]*\\n*`, "m"),
+    ""
+  );
+
+  // Remove multiple consecutive heading lines at the start
+  cleaned = cleaned.replace(/^(#+\s+[^\n]+\n){2,}/m, "");
+
+  // Clean up excessive blank lines at the start
+  cleaned = cleaned.replace(/^\n+/, "");
+
+  // Clean up excessive blank lines in general (keep max 2 consecutive)
+  cleaned = cleaned.replace(/\n{3,}/g, "\n\n");
+
+  return cleaned.trim();
+}
+
 export default function ArticleDetail() {
   const [, params] = useRoute("/article/:slug");
   const [, setLocation] = useLocation();
@@ -61,6 +96,9 @@ export default function ArticleDetail() {
     );
   }
 
+  // Clean the article content
+  const cleanedContent = cleanArticleContent(article.content, article.title);
+
   return (
     <div className="with-bottom-nav">
       <div className="max-w-2xl mx-auto">
@@ -100,8 +138,8 @@ export default function ArticleDetail() {
           <div
             className="prose prose-sm max-w-none text-foreground"
           >
-            {article.content ? (
-              <Streamdown>{article.content}</Streamdown>
+            {cleanedContent ? (
+              <Streamdown>{cleanedContent}</Streamdown>
             ) : (
               <p className="text-muted-foreground">文章内容加载中...</p>
             )}

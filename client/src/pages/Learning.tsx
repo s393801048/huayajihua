@@ -304,34 +304,68 @@ export default function Learning() {
           </section>
         )}
 
-        {/* Latest Articles */}
+        {/* Latest Articles - Same style as Featured */}
         {!isSearching && !selectedCategory && (
           <section>
             <h2 className="text-lg font-semibold mb-4 text-foreground">
               最新动态
             </h2>
-            <div className="space-y-3">
+            <div className="space-y-4">
               {latest.map((article: any) => (
                 <Card
                   key={article.slug}
                   onClick={() => handleArticleClick(article.slug)}
-                  className="p-4 cursor-pointer hover:shadow-md transition-shadow"
+                  className="overflow-hidden cursor-pointer hover:shadow-lg transition-shadow"
                 >
-                  <div className="flex items-start gap-3">
-                    <img
-                      src={getCoverImage(article)}
-                      alt={article.title}
-                      onError={() => handleImageError(article.slug)}
-                      className="w-16 h-16 object-cover rounded flex-shrink-0"
-                    />
-                    <div className="flex-1 min-w-0">
+                  {/* Desktop: Left image, right content */}
+                  <div className="hidden sm:flex">
+                    {/* Image Section */}
+                    <div className="w-56 h-40 flex-shrink-0">
+                      <img
+                        src={getCoverImage(article)}
+                        alt={article.title}
+                        onError={() => handleImageError(article.slug)}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    {/* Content Section */}
+                    <div className="flex-1 p-4 flex flex-col justify-center">
+                      <div className="inline-block w-fit px-2 py-1 bg-[#e8f0e0] text-[#5a7a45] text-xs font-medium rounded mb-2">
+                        {article.category}
+                      </div>
+                      <h3 className="font-semibold text-base text-foreground line-clamp-2 mb-2">
+                        {article.title}
+                      </h3>
+                      <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
+                        {article.summary}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {article.date} · {article.readingTime} · {getContentLength(article.content)}字
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Mobile: Top image, bottom content */}
+                  <div className="sm:hidden">
+                    <div className="w-full h-48">
+                      <img
+                        src={getCoverImage(article)}
+                        alt={article.title}
+                        onError={() => handleImageError(article.slug)}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <div className="p-4">
                       <div className="inline-block px-2 py-1 bg-[#e8f0e0] text-[#5a7a45] text-xs font-medium rounded mb-2">
                         {article.category}
                       </div>
-                      <h3 className="font-semibold text-sm text-foreground line-clamp-2">
+                      <h3 className="font-semibold text-base text-foreground line-clamp-2 mb-2">
                         {article.title}
                       </h3>
-                      <p className="text-xs text-muted-foreground mt-2">
+                      <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
+                        {article.summary}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
                         {article.date} · {article.readingTime} · {getContentLength(article.content)}字
                       </p>
                     </div>
