@@ -23,16 +23,20 @@ export default function FlowerBudAmbassadors() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header Section */}
-      <div className="bg-gradient-to-r from-[#7a9a65] to-[#a8c090] text-white py-12 px-4">
-        <div className="max-w-4xl mx-auto">
-          <h1 className="text-4xl font-bold mb-2">花芽使者</h1>
-          <p className="text-lg opacity-95 mb-4">
+      <div className="relative bg-cover bg-center py-20 px-4" style={{
+        backgroundImage: 'url("https://d2xsxph8kpxj0f.cloudfront.net/310519663568673975/9nABVum5pb9K3TJzttd8n8/flower-bud-ambassadors-bg-jqeU6UJrSjCMGStHBRXwqH.webp")',
+        backgroundAttachment: 'fixed'
+      }}>
+        <div className="absolute inset-0 bg-black/35"></div>
+        <div className="relative max-w-4xl mx-auto text-white text-center flex flex-col items-center justify-center">
+          <h1 className="text-4xl md:text-5xl font-bold mb-6 leading-tight">花芽使者</h1>
+          <p className="text-lg md:text-xl mb-4 leading-relaxed max-w-2xl mx-auto font-light">
             不是老师，而是正在一线创业、实践和共创的学长学姐
           </p>
-          <p className="text-sm opacity-90 mb-6 leading-relaxed">
+          <p className="text-sm md:text-base opacity-90 mb-6 leading-relaxed max-w-3xl mx-auto">
             花芽使者中，既有扎根乡村的一线创业者，也有真实操盘过项目的文旅策划者、青年创业者和AI专家。他们不是站在远处讲道理的人，而是自己就在创业现场、运营现场和工具现场里摸爬滚打的人。
           </p>
-          <p className="text-xs opacity-85">
+          <p className="text-xs md:text-sm opacity-85">
             17位来自不同领域的一线创业者、青年创业者和AI专家，更多花芽使者还在加入中。
           </p>
         </div>
