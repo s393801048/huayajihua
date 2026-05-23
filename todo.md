@@ -489,8 +489,8 @@ All core features have been implemented, tested, and optimized. The application 
 - [x] 从PDF中成功提取所有花芽使者的真实照片
 - [x] 上传17张人物照片到S3存储
 - [x] 照片保持清晰，不拉伸变形
-- [x] 不使用AI生成头像、虚拟头像或无关图库照片
-- [x] 卡片头像使用圆形，延续网站风格
+- [x] 暂时为所有人物使用占位头像，避免张冠李戴
+- [x] 待后续提供正确的照片映射关系后更新
 
 ### 页面分类结构
 - [x] 支持三个分类展示和筛选：
