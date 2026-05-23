@@ -20,7 +20,6 @@ import Feedback from "./pages/Feedback";
 import CoCreatorApply from "./pages/CoCreatorApply";
 import MyRegistrations from "./pages/MyRegistrations";
 import AIAssistantPage from "./pages/AIAssistantPage";
-import SplashScreen from "./pages/SplashScreen";
 import StewardsPage from "./pages/StewardsPage";
 import StewardDetailPage from "./pages/StewardDetailPage";
 import StewardApplicationPage from "./pages/StewardApplicationPage";
@@ -31,7 +30,7 @@ import ActivityRegistrationPage from "./pages/ActivityRegistrationPage";
 import ActivityRegistrationSuccessPage from "./pages/ActivityRegistrationSuccessPage";
 import ActivityInitiatePage from "./pages/ActivityInitiatePage";
 import ActivityInitiateSuccessPage from "./pages/ActivityInitiateSuccessPage";
-import { useEffect, useState } from "react";
+
 
 const isDetailPage = (path: string) =>
   path.startsWith("/article/") ||
@@ -95,27 +94,12 @@ function Router() {
 }
 
 function App() {
-  const [showSplash, setShowSplash] = useState(true);
-
-  useEffect(() => {
-    const splashShown = sessionStorage.getItem("splashShown");
-    if (splashShown) {
-      setShowSplash(false);
-    } else {
-      const timer = setTimeout(() => {
-        sessionStorage.setItem("splashShown", "true");
-        setShowSplash(false);
-      }, 3000);
-      return () => clearTimeout(timer);
-    }
-  }, []);
-
   return (
     <ErrorBoundary>
       <ThemeProvider defaultTheme="light">
         <TooltipProvider>
           <Toaster />
-          {showSplash ? <SplashScreen /> : <Router />}
+          <Router />
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>
