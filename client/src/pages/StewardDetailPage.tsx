@@ -1,4 +1,4 @@
-import { useParams, Link, useLocation } from "wouter";
+import { useParams, Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { stewardsMockData } from "@/const/stewardsMockData";
@@ -14,7 +14,6 @@ import {
   ChevronLeft,
   Image as ImageIcon,
 } from "lucide-react";
-import { useParams, Link } from "wouter";
 
 export default function StewardDetailPage() {
   const { slug } = useParams<{ slug: string }>();
