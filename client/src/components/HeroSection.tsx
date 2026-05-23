@@ -35,7 +35,7 @@ export default function HeroSection() {
 
         {/* Description */}
         <p className="text-xs sm:text-sm md:text-lg text-white/80 mb-6 sm:mb-12 drop-shadow-md max-w-3xl leading-relaxed">
-          发现乡村创业的无限可能 · 学习农文旅融合之道 · 连接志同道合的创业者
+          发现乡村创业的无限可能 · 连接志同道合的创业者
         </p>
 
         {/* CTA Buttons */}
@@ -58,21 +58,7 @@ export default function HeroSection() {
           </Button>
         </div>
 
-        {/* Stats */}
-        <div className="mt-8 sm:mt-12 md:mt-16 grid grid-cols-3 gap-3 sm:gap-8 md:gap-16 w-full">
-          <div className="text-center">
-            <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-white drop-shadow-lg">15</div>
-            <div className="text-white/80 text-xs sm:text-sm md:text-base mt-1 sm:mt-2">优质文章</div>
-          </div>
-          <div className="text-center">
-            <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-white drop-shadow-lg">7</div>
-            <div className="text-white/80 text-xs sm:text-sm md:text-base mt-1 sm:mt-2">线下活动</div>
-          </div>
-          <div className="text-center">
-            <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-white drop-shadow-lg">∞</div>
-            <div className="text-white/80 text-xs sm:text-sm md:text-base mt-1 sm:mt-2">创业可能</div>
-          </div>
-        </div>
+
       </div>
 
       {/* Scroll Indicator */}
