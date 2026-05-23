@@ -7,7 +7,7 @@ const TABS = [
   { id: "learning", label: "学习", icon: Book, path: "/learning" },
   { id: "activities", label: "活动", icon: Calendar, path: "/activities" },
   { id: "stewards", label: "主理人", icon: Briefcase, path: "/stewards" },
-  { id: "coCreators", label: "共创者", icon: Users, path: "/co-creators" },
+  { id: "coCreators", label: "使者", icon: Users, path: "/co-creators", fullLabel: "花芽使者" },
   { id: "personal", label: "我的", icon: User, path: "/personal" },
 ];
 
