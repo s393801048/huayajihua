@@ -322,17 +322,6 @@ All core features have been implemented, tested, and optimized. The application 
 - [x] All 3 breakpoints implemented: mobile (default), sm (640px), md (768px)
 
 
-## Phase 22: AI Assistant Citation Feature
-- [ ] Modify DeepSeek service to return source citations
-- [ ] Update tRPC query route to include citation metadata
-- [ ] Create Citation Display component with article links
-- [ ] Add excerpt/summary display for each citation
-- [ ] Integrate citations into AIAssistant component
-- [ ] Style citations for mobile and desktop
-- [ ] Add tests for citation functionality
-- [ ] Verify citations display correctly with real articles
-
-
 ## Phase 18: AI Assistant Citation Feature
 - [x] Modify DeepSeek service to extract citations from LLM responses
 - [x] Create Citation and QueryResponse interfaces
