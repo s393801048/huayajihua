@@ -77,11 +77,7 @@ export default function StewardsPage() {
         {/* Real Projects Highlight */}
         {selectedType === "全部" && realStewardProjects.length > 0 && (
           <div className="mb-12">
-            <div className="flex items-center gap-2 mb-4">
-              <h2 className="text-lg font-semibold text-gray-900">🌟 真实项目推荐</h2>
-              <span className="text-sm text-green-600 font-medium">优先展示</span>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8 mt-4">
               {realStewardProjects.map((project) => (
                 <StewardCard 
                   key={project.id} 
@@ -97,9 +93,6 @@ export default function StewardsPage() {
         {/* Stewards Grid */}
         {filteredStewards.length > 0 ? (
           <div>
-            {selectedType === "全部" && realStewardProjects.length > 0 && (
-              <h2 className="text-lg font-semibold text-gray-900 mb-4">更多项目</h2>
-            )}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredStewards
                 .filter((s) => !realStewardProjects.find((p) => p.id === s.id))
