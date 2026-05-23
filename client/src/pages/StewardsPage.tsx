@@ -2,16 +2,27 @@ import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { StewardCard } from "@/components/StewardCard";
 import { stewardsMockData, stewardTypes } from "@/const/stewardsMockData";
+import { realStewardProjects } from "@/const/realStewardProjects";
 
 
 export default function StewardsPage() {
   const [selectedType, setSelectedType] = useState("全部");
 
   const filteredStewards = useMemo(() => {
+    // Combine real projects and mock data
+    const allStewards = [
+      ...realStewardProjects.map((p) => ({
+        ...p,
+        id: p.id,
+        type: p.businessType[0] || "民宿",
+      })),
+      ...stewardsMockData,
+    ];
+    
     if (selectedType === "全部") {
-      return stewardsMockData;
+      return allStewards;
     }
-    return stewardsMockData.filter((s) => s.type === selectedType);
+    return allStewards.filter((s) => s.type === selectedType);
   }, [selectedType]);
 
   return (
@@ -63,12 +74,39 @@ export default function StewardsPage() {
           </p>
         </div>
 
+        {/* Real Projects Highlight */}
+        {selectedType === "全部" && realStewardProjects.length > 0 && (
+          <div className="mb-12">
+            <div className="flex items-center gap-2 mb-4">
+              <h2 className="text-lg font-semibold text-gray-900">🌟 真实项目推荐</h2>
+              <span className="text-sm text-green-600 font-medium">优先展示</span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+              {realStewardProjects.map((project) => (
+                <StewardCard 
+                  key={project.id} 
+                  {...project}
+                  type={project.businessType[0] || "民宿"}
+                />
+              ))}
+            </div>
+            <div className="border-t border-gray-200 pt-8"></div>
+          </div>
+        )}
+        
         {/* Stewards Grid */}
         {filteredStewards.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredStewards.map((steward) => (
-              <StewardCard key={steward.id} {...steward} />
-            ))}
+          <div>
+            {selectedType === "全部" && realStewardProjects.length > 0 && (
+              <h2 className="text-lg font-semibold text-gray-900 mb-4">更多项目</h2>
+            )}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredStewards
+                .filter((s) => !realStewardProjects.find((p) => p.id === s.id))
+                .map((steward) => (
+                  <StewardCard key={steward.id} {...steward} />
+                ))}
+            </div>
           </div>
         ) : (
           <div className="text-center py-12">

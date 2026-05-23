@@ -1,0 +1,22 @@
+-- Add new fields to stewards table for unified project detail structure
+ALTER TABLE `stewards` 
+ADD COLUMN `businessType` text AFTER `slug`,
+ADD COLUMN `spaceName` varchar(255) AFTER `location`,
+ADD COLUMN `spaceScale` varchar(100) AFTER `spaceName`,
+ADD COLUMN `capacity` varchar(100) AFTER `spaceScale`,
+ADD COLUMN `operatingStatus` text AFTER `spaceScale`,
+ADD COLUMN `spaceCondition` text AFTER `operatingStatus`,
+ADD COLUMN `shortIntro` varchar(500) AFTER `spaceCondition`,
+ADD COLUMN `fullIntro` longtext AFTER `shortIntro`,
+ADD COLUMN `surroundings` text AFTER `fullIntro`,
+ADD COLUMN `facilities` text AFTER `surroundings`,
+ADD COLUMN `desiredRoles` text AFTER `facilities`,
+ADD COLUMN `coreCapabilities` text AFTER `desiredRoles`,
+ADD COLUMN `characterRequirements` text AFTER `coreCapabilities`,
+ADD COLUMN `needsResidence` varchar(255) AFTER `characterRequirements`,
+ADD COLUMN `minTimeInvestment` varchar(255) AFTER `needsResidence`,
+ADD COLUMN `cooperationModes` text AFTER `minTimeInvestment`,
+ADD COLUMN `profitSharing` longtext AFTER `cooperationModes`,
+ADD COLUMN `supportProvided` text AFTER `profitSharing`,
+ADD COLUMN `exitMechanism` longtext AFTER `supportProvided`,
+ADD COLUMN `contactNote` varchar(500) DEFAULT '提交申请后由花芽计划协助对接项目方' AFTER `exitMechanism`;

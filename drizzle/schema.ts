@@ -221,7 +221,44 @@ export const stewards = mysqlTable("stewards", {
   id: int("id").autoincrement().primaryKey(),
   projectName: varchar("projectName", { length: 255 }).notNull(),
   slug: varchar("slug", { length: 255 }).notNull().unique(),
+  // 1. 项目基本信息
+  businessType: text("businessType"), // JSON array: 运营业态类型
+  location: varchar("location", { length: 255 }).notNull(), // 项目所在地
+  spaceName: varchar("spaceName", { length: 255 }), // 空间名称
+  spaceScale: varchar("spaceScale", { length: 100 }), // 空间规模
+  capacity: varchar("capacity", { length: 100 }), // 可接待人数
+  operatingStatus: text("operatingStatus"), // JSON array: 当前运营状态
+  spaceCondition: text("spaceCondition"), // JSON array: 空间现状
+  // 2. 项目介绍
+  shortIntro: varchar("shortIntro", { length: 500 }), // 一句话介绍
+  fullIntro: longtext("fullIntro"), // 详细介绍
+  // 3. 周边环境与景观
+  surroundings: text("surroundings"), // JSON array
+  // 4. 硬件设施
+  facilities: text("facilities"), // JSON array
+  // 5. 希望对方承担的角色
+  desiredRoles: text("desiredRoles"), // JSON array
+  // 6. 对主理人的要求
+  coreCapabilities: text("coreCapabilities"), // JSON array: 核心能力要求
+  characterRequirements: text("characterRequirements"), // JSON array: 性格/态度要求
+  // 7. 驻地与投入时间
+  needsResidence: varchar("needsResidence", { length: 255 }), // 是否需要在场驻地
+  minTimeInvestment: varchar("minTimeInvestment", { length: 255 }), // 最少投入时间
+  // 8. 合作模式与条件
+  cooperationModes: text("cooperationModes"), // JSON array: 可接受的合作模式
+  profitSharing: longtext("profitSharing"), // 利润分配
+  // 9. 项目方可提供的支持
+  supportProvided: text("supportProvided"), // JSON array
+  // 10. 退出机制
+  exitMechanism: longtext("exitMechanism"), // 解约/退出机制
+  // 11. 项目照片
+  projectImages: text("projectImages"), // JSON array of image URLs
+  coverImage: text("coverImage"), // Main cover image (first image)
+  // 12. 联系方式说明
+  contactNote: varchar("contactNote", { length: 500 }).default("提交申请后由花芽计划协助对接项目方"),
+  // Legacy fields (kept for backward compatibility)
   type: mysqlEnum("type", [
+    "非遗手作",
     "民宿主理人",
     "农场主理人",
     "乡村品牌",
@@ -229,14 +266,11 @@ export const stewards = mysqlTable("stewards", {
     "咖啡餐饮",
     "露营营地",
     "研学基地",
-    "非遗手作",
     "社区空间",
     "乡村书店",
     "康养疗愈",
     "数字内容运营",
   ]).notNull(),
-  location: varchar("location", { length: 255 }).notNull(),
-  coverImage: text("coverImage"),
   tagline: varchar("tagline", { length: 500 }).notNull(),
   recruitmentRole: varchar("recruitmentRole", { length: 255 }).notNull(),
   targetAudience: longtext("targetAudience"),
@@ -253,8 +287,6 @@ export const stewards = mysqlTable("stewards", {
   accommodationAndMealDetails: varchar("accommodationAndMealDetails", { length: 500 }),
   arrivalTime: varchar("arrivalTime", { length: 100 }),
   operatingHours: varchar("operatingHours", { length: 255 }),
-  surroundingEnvironment: longtext("surroundingEnvironment"),
-  projectImages: text("projectImages"),
   riskWarning: longtext("riskWarning"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
