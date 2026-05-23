@@ -135,12 +135,16 @@ export default function Learning() {
                     className="p-4 cursor-pointer hover:shadow-md transition-shadow"
                   >
                     <div className="flex items-start gap-3">
-                      <img
-                        src={getCoverImage(article)}
-                        alt={article.title}
-                        onError={() => handleImageError(article.slug)}
-                        className="w-16 h-16 object-cover rounded flex-shrink-0"
-                      />
+                      <div className="w-16 h-16 bg-gray-200 rounded flex-shrink-0">
+                        <img
+                          src={getCoverImage(article)}
+                          alt={article.title}
+                          onError={() => handleImageError(article.slug)}
+                          loading="lazy"
+                          decoding="async"
+                          className="w-full h-full object-cover rounded"
+                        />
+                      </div>
                       <div className="flex-1 min-w-0">
                         <div className="inline-block px-2 py-1 bg-[#e8f0e0] text-[#5a7a45] text-xs font-medium rounded mb-2">
                           {article.category}
@@ -180,11 +184,13 @@ export default function Learning() {
                   {/* Desktop: Left image, right content */}
                   <div className="hidden sm:flex">
                     {/* Image Section */}
-                    <div className="w-56 h-40 flex-shrink-0">
+                    <div className="w-56 h-40 flex-shrink-0 bg-gray-200">
                       <img
                         src={getCoverImage(article)}
                         alt={article.title}
                         onError={() => handleImageError(article.slug)}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover"
                       />
                     </div>
@@ -207,11 +213,13 @@ export default function Learning() {
 
                   {/* Mobile: Top image, bottom content */}
                   <div className="sm:hidden">
-                    <div className="w-full h-48">
+                    <div className="w-full h-48 bg-gray-200">
                       <img
                         src={getCoverImage(article)}
                         alt={article.title}
                         onError={() => handleImageError(article.slug)}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover"
                       />
                     </div>
@@ -273,12 +281,16 @@ export default function Learning() {
                         className="p-4 cursor-pointer hover:shadow-md transition-shadow"
                       >
                         <div className="flex items-start gap-3">
-                          <img
-                            src={getCoverImage(article)}
-                            alt={article.title}
-                            onError={() => handleImageError(article.slug)}
-                            className="w-16 h-16 object-cover rounded flex-shrink-0"
-                          />
+                          <div className="w-16 h-16 bg-gray-200 rounded flex-shrink-0">
+                        <img
+                          src={getCoverImage(article)}
+                          alt={article.title}
+                          onError={() => handleImageError(article.slug)}
+                          loading="lazy"
+                          decoding="async"
+                          className="w-full h-full object-cover rounded"
+                        />
+                      </div>
                           <div className="flex-1 min-w-0">
                             <div className="inline-block px-2 py-1 bg-[#e8f0e0] text-[#5a7a45] text-xs font-medium rounded mb-2">
                               {article.category}
@@ -320,11 +332,13 @@ export default function Learning() {
                   {/* Desktop: Left image, right content */}
                   <div className="hidden sm:flex">
                     {/* Image Section */}
-                    <div className="w-56 h-40 flex-shrink-0">
+                    <div className="w-56 h-40 flex-shrink-0 bg-gray-200">
                       <img
                         src={getCoverImage(article)}
                         alt={article.title}
                         onError={() => handleImageError(article.slug)}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover"
                       />
                     </div>
@@ -347,11 +361,13 @@ export default function Learning() {
 
                   {/* Mobile: Top image, bottom content */}
                   <div className="sm:hidden">
-                    <div className="w-full h-48">
+                    <div className="w-full h-48 bg-gray-200">
                       <img
                         src={getCoverImage(article)}
                         alt={article.title}
                         onError={() => handleImageError(article.slug)}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover"
                       />
                     </div>
