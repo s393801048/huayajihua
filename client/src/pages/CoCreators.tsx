@@ -69,55 +69,99 @@ export default function FlowerBudAmbassadors() {
 
         {/* Ambassadors Grid */}
         {filteredAmbassadors.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="space-y-4 md:space-y-6">
             {filteredAmbassadors.map((ambassador) => (
               <Card
                 key={ambassador.id}
                 className="overflow-hidden hover:shadow-lg transition-shadow duration-300 cursor-pointer"
               >
-                {/* Avatar */}
-                <div className="h-48 bg-gray-200 overflow-hidden">
-                  <img
-                    src={ambassador.image}
-                    alt={ambassador.name}
-                    className="w-full h-full object-cover"
-                    onError={(e) => {
-                      e.currentTarget.src =
-                        "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Crect fill='%23e5e7eb' width='300' height='300'/%3E%3Ctext x='50%25' y='50%25' font-size='14' fill='%239ca3af' text-anchor='middle' dy='.3em'%3E图片加载失败%3C/text%3E%3C/svg%3E";
-                    }}
-                  />
+                {/* Mobile Layout: Image on top */}
+                <div className="md:hidden">
+                  <div className="h-56 bg-gray-200 overflow-hidden">
+                    <img
+                      src={ambassador.image}
+                      alt={ambassador.name}
+                      className="w-full h-full object-cover object-top"
+                      onError={(e) => {
+                        e.currentTarget.src =
+                          "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Crect fill='%23e5e7eb' width='300' height='300'/%3E%3Ctext x='50%25' y='50%25' font-size='14' fill='%239ca3af' text-anchor='middle' dy='.3em'%3E图片加载失败%3C/text%3E%3C/svg%3E";
+                      }}
+                    />
+                  </div>
+                  <div className="p-4">
+                    <h3 className="text-lg font-bold text-gray-900 mb-1">{ambassador.name}</h3>
+                    <p className="text-sm text-green-600 font-medium mb-2">{ambassador.title}</p>
+                    <div className="mb-2">
+                      <Badge variant="secondary" className="text-xs">
+                        {ambassador.category}
+                      </Badge>
+                    </div>
+                    <p className="text-sm text-gray-600 line-clamp-3 leading-relaxed mb-3">
+                      {ambassador.bio}
+                    </p>
+                    {ambassador.tags && ambassador.tags.length > 0 && (
+                      <div className="flex flex-wrap gap-1">
+                        {ambassador.tags.slice(0, 3).map((tag, idx) => (
+                          <span
+                            key={idx}
+                            className="inline-block text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
 
-                {/* Content */}
-                <div className="p-6">
-                  <h3 className="text-lg font-bold text-gray-900 mb-1">{ambassador.name}</h3>
-                  <p className="text-sm text-green-600 font-medium mb-3">{ambassador.title}</p>
-
-                  {/* Category Badge */}
-                  <div className="mb-3">
-                    <Badge variant="secondary" className="text-xs">
-                      {ambassador.category}
-                    </Badge>
+                {/* Desktop Layout: Image on left, content on right */}
+                <div className="hidden md:flex gap-6 p-6">
+                  {/* Left: Avatar */}
+                  <div className="flex-shrink-0">
+                    <div className="w-28 h-28 lg:w-32 lg:h-32 bg-gray-200 rounded-xl overflow-hidden">
+                      <img
+                        src={ambassador.image}
+                        alt={ambassador.name}
+                        className="w-full h-full object-cover object-top"
+                        onError={(e) => {
+                          e.currentTarget.src =
+                            "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Crect fill='%23e5e7eb' width='300' height='300'/%3E%3Ctext x='50%25' y='50%25' font-size='12' fill='%239ca3af' text-anchor='middle' dy='.3em'%3E加载失败%3C/text%3E%3C/svg%3E";
+                        }}
+                      />
+                    </div>
                   </div>
 
-                  {/* Bio */}
-                  <p className="text-sm text-gray-600 line-clamp-3 leading-relaxed mb-4">
-                    {ambassador.bio}
-                  </p>
+                  {/* Right: Content */}
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-xl font-bold text-gray-900 mb-1">{ambassador.name}</h3>
+                    <p className="text-sm text-green-600 font-medium mb-3">{ambassador.title}</p>
 
-                  {/* Tags */}
-                  {ambassador.tags && ambassador.tags.length > 0 && (
-                    <div className="flex flex-wrap gap-1">
-                      {ambassador.tags.slice(0, 3).map((tag, idx) => (
-                        <span
-                          key={idx}
-                          className="inline-block text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded"
-                        >
-                          {tag}
-                        </span>
-                      ))}
+                    {/* Category Badge */}
+                    <div className="mb-3">
+                      <Badge variant="secondary" className="text-xs">
+                        {ambassador.category}
+                      </Badge>
                     </div>
-                  )}
+
+                    {/* Bio */}
+                    <p className="text-sm text-gray-600 line-clamp-4 leading-relaxed mb-4">
+                      {ambassador.bio}
+                    </p>
+
+                    {/* Tags */}
+                    {ambassador.tags && ambassador.tags.length > 0 && (
+                      <div className="flex flex-wrap gap-2">
+                        {ambassador.tags.slice(0, 4).map((tag, idx) => (
+                          <span
+                            key={idx}
+                            className="inline-block text-xs bg-gray-100 text-gray-700 px-2.5 py-1 rounded"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </Card>
             ))}
