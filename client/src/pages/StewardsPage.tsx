@@ -29,7 +29,7 @@ export default function StewardsPage() {
     <div className="min-h-screen bg-gray-50">
       {/* Header Section with Background Image */}
       <div className="relative bg-cover bg-center py-16 px-4" style={{
-        backgroundImage: 'url("https://images.unsplash.com/photo-1511632765486-a01980e01a18?w=1200&h=400&fit=crop")',
+        backgroundImage: 'url("https://d2xsxph8kpxj0f.cloudfront.net/310519663568673975/9nABVum5pb9K3TJzttd8n8/stewards-bg-CLazWB7VgATcbR6KeUMAee.webp")',
         backgroundAttachment: 'fixed'
       }}>
         <div className="absolute inset-0 bg-black/40"></div>

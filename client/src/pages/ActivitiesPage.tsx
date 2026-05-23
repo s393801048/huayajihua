@@ -27,7 +27,7 @@ export default function ActivitiesPage() {
     <div className="min-h-screen bg-gray-50">
       {/* Header Section */}
       <div className="relative bg-cover bg-center py-20 px-4" style={{
-        backgroundImage: 'url("https://images.unsplash.com/photo-1552664730-d307ca884978?w=1200&h=400&fit=crop")',
+        backgroundImage: 'url("https://d2xsxph8kpxj0f.cloudfront.net/310519663568673975/9nABVum5pb9K3TJzttd8n8/activities-bg-N5mX7xDspchXQfvYwS7iov.webp")',
         backgroundAttachment: 'fixed'
       }}>
         <div className="absolute inset-0 bg-black/35"></div>
